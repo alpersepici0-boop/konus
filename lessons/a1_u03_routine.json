@@ -1,0 +1,221 @@
+{
+  "id": "a1_u03_routine",
+  "title": "My day",
+  "titleTr": "Günlük rutin",
+  "level": "A1",
+  "characters": {
+    "sam": {
+      "name": "Sam",
+      "avatar": "🦉",
+      "voice": {
+        "pitch": 1.0,
+        "rate": 0.43,
+        "locale": "en-GB"
+      }
+    }
+  },
+  "phrases": [
+    {
+      "en": "I get up at seven o'clock.",
+      "tr": "Saat yedide kalkarım."
+    },
+    {
+      "en": "I have breakfast at home.",
+      "tr": "Kahvaltıyı evde yaparım."
+    },
+    {
+      "en": "I go to work by bus.",
+      "tr": "İşe otobüsle giderim."
+    },
+    {
+      "en": "What time do you go to bed?",
+      "tr": "Saat kaçta yatarsın?"
+    },
+    {
+      "en": "I go to bed at eleven.",
+      "tr": "On birde yatarım."
+    },
+    {
+      "en": "I usually watch TV in the evening.",
+      "tr": "Akşamları genelde televizyon izlerim."
+    },
+    {
+      "en": "On Sundays I relax.",
+      "tr": "Pazar günleri dinlenirim."
+    }
+  ],
+  "dialog": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "sam",
+        "say": "Good morning! I'm Sam. What time do you get up?",
+        "tr": "Günaydın! Ben Sam. Saat kaçta kalkarsın?",
+        "replies": [
+          {
+            "examples": [
+              "I get up at {time}.",
+              "I get up at {time} o'clock.",
+              "At {time}.",
+              "I wake up at {time}."
+            ],
+            "hint": "I get up at seven.",
+            "hintTr": "Yedide kalkarım.",
+            "next": "n2"
+          }
+        ]
+      },
+      "n2": {
+        "speaker": "sam",
+        "say": "{time}? I get up at six. What do you have for breakfast?",
+        "tr": "Ben altıda kalkarım. Kahvaltıda ne yersin?",
+        "replies": [
+          {
+            "examples": [
+              "I have {food} and {food2}.",
+              "I eat {food}.",
+              "I have {food}.",
+              "I drink tea.",
+              "Just tea."
+            ],
+            "hint": "I have eggs and bread.",
+            "hintTr": "Yumurta ve ekmek yerim.",
+            "next": "n3a"
+          },
+          {
+            "examples": [
+              "I don't have breakfast.",
+              "I don't eat breakfast.",
+              "Nothing."
+            ],
+            "hint": "I don't eat breakfast.",
+            "hintTr": "Kahvaltı yapmam.",
+            "next": "n3b"
+          }
+        ]
+      },
+      "n3a": {
+        "speaker": "sam",
+        "say": "Yummy! How do you go to work or school?",
+        "tr": "Nefis! İşe ya da okula nasıl gidersin?",
+        "replies": [
+          {
+            "examples": [
+              "I go by {vehicle}.",
+              "By {vehicle}.",
+              "I go to work by {vehicle}.",
+              "I go to school by {vehicle}."
+            ],
+            "hint": "I go to work by bus.",
+            "hintTr": "İşe otobüsle giderim.",
+            "next": "n4"
+          },
+          {
+            "examples": [
+              "I walk.",
+              "On foot.",
+              "I go on foot."
+            ],
+            "hint": "I walk.",
+            "hintTr": "Yürürüm.",
+            "next": "n4"
+          }
+        ]
+      },
+      "n3b": {
+        "speaker": "sam",
+        "say": "Oh no, breakfast is important! How do you go to work or school?",
+        "tr": "Olamaz, kahvaltı önemli! İşe ya da okula nasıl gidersin?",
+        "replies": [
+          {
+            "examples": [
+              "I go by {vehicle}.",
+              "By {vehicle}.",
+              "I go to work by {vehicle}.",
+              "I go to school by {vehicle}."
+            ],
+            "hint": "I go to work by bus.",
+            "hintTr": "İşe otobüsle giderim.",
+            "next": "n4"
+          },
+          {
+            "examples": [
+              "I walk.",
+              "On foot.",
+              "I go on foot."
+            ],
+            "hint": "I walk.",
+            "hintTr": "Yürürüm.",
+            "next": "n4"
+          }
+        ]
+      },
+      "n4": {
+        "speaker": "sam",
+        "say": "Nice. What do you do in the evening?",
+        "tr": "Güzel. Akşamları ne yaparsın?",
+        "replies": [
+          {
+            "examples": [
+              "I watch TV.",
+              "I read a book.",
+              "I cook dinner.",
+              "I play games.",
+              "I go for a walk.",
+              "I study English."
+            ],
+            "hint": "I watch TV.",
+            "hintTr": "Televizyon izlerim.",
+            "next": "n5"
+          }
+        ]
+      },
+      "n5": {
+        "speaker": "sam",
+        "say": "Me too! And what time do you go to bed?",
+        "tr": "Ben de! Peki saat kaçta yatarsın?",
+        "replies": [
+          {
+            "examples": [
+              "I go to bed at {time}.",
+              "At {time}.",
+              "Around {time}.",
+              "I sleep at {time}."
+            ],
+            "hint": "I go to bed at eleven.",
+            "hintTr": "On birde yatarım.",
+            "next": "n6"
+          }
+        ]
+      },
+      "n6": {
+        "speaker": "sam",
+        "say": "That's a good routine. Have a nice day!",
+        "tr": "Güzel bir düzen. İyi günler!",
+        "replies": [
+          {
+            "examples": [
+              "You too!",
+              "Thanks, you too!",
+              "Thank you, bye!"
+            ],
+            "hint": "Thanks, you too!",
+            "hintTr": "Teşekkürler, sana da!",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "speaker": "sam",
+        "say": "Bye!",
+        "tr": "Hoşça kal!",
+        "replies": []
+      }
+    }
+  },
+  "reward": {
+    "sticker": "⏰",
+    "title": "Early bird",
+    "titleTr": "Erkenci kuş"
+  }
+}

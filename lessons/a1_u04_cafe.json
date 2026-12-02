@@ -1,0 +1,205 @@
+{
+  "id": "a1_u04_cafe",
+  "title": "At the café",
+  "titleTr": "Kafede",
+  "level": "A1",
+  "characters": {
+    "rosa": {
+      "name": "Rosa",
+      "avatar": "🐼",
+      "voice": {
+        "pitch": 1.15,
+        "rate": 0.45,
+        "locale": "en-US"
+      }
+    }
+  },
+  "phrases": [
+    {
+      "en": "Can I have a coffee, please?",
+      "tr": "Bir kahve alabilir miyim lütfen?"
+    },
+    {
+      "en": "I'd like a sandwich.",
+      "tr": "Bir sandviç istiyorum."
+    },
+    {
+      "en": "Anything else?",
+      "tr": "Başka bir şey?"
+    },
+    {
+      "en": "No, thank you.",
+      "tr": "Hayır, teşekkürler."
+    },
+    {
+      "en": "How much is it?",
+      "tr": "Ne kadar?"
+    },
+    {
+      "en": "It's five dollars.",
+      "tr": "Beş dolar."
+    },
+    {
+      "en": "Can I pay by card?",
+      "tr": "Kartla ödeyebilir miyim?"
+    }
+  ],
+  "dialog": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "rosa",
+        "say": "Hello and welcome to Panda Café! What would you like to drink?",
+        "tr": "Merhaba, Panda Kafe'ye hoş geldin! Ne içmek istersin?",
+        "replies": [
+          {
+            "examples": [
+              "Can I have a {drink}, please?",
+              "I'd like a {drink}, please.",
+              "A {drink}, please.",
+              "{drink}, please."
+            ],
+            "hint": "Can I have a tea, please?",
+            "hintTr": "Bir çay alabilir miyim lütfen?",
+            "next": "n2"
+          }
+        ]
+      },
+      "n2": {
+        "speaker": "rosa",
+        "say": "One {drink}. Hot or cold?",
+        "tr": "Bir tane. Sıcak mı soğuk mu?",
+        "replies": [
+          {
+            "examples": [
+              "Hot, please.",
+              "Hot."
+            ],
+            "hint": "Hot, please.",
+            "hintTr": "Sıcak, lütfen.",
+            "next": "n3"
+          },
+          {
+            "examples": [
+              "Cold, please.",
+              "Cold.",
+              "With ice, please."
+            ],
+            "hint": "Cold, please.",
+            "hintTr": "Soğuk, lütfen.",
+            "next": "n3"
+          }
+        ]
+      },
+      "n3": {
+        "speaker": "rosa",
+        "say": "Sure. Would you like something to eat?",
+        "tr": "Tabii. Yiyecek bir şey ister misin?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I'd like a {food}.",
+              "Yes, can I have a {food}?",
+              "Yes, a {food}, please.",
+              "Yes, please."
+            ],
+            "hint": "Yes, I'd like a sandwich.",
+            "hintTr": "Evet, bir sandviç istiyorum.",
+            "next": "n4a"
+          },
+          {
+            "examples": [
+              "No, thank you.",
+              "No, thanks.",
+              "No, just the drink."
+            ],
+            "hint": "No, thank you.",
+            "hintTr": "Hayır, teşekkürler.",
+            "next": "n4b"
+          }
+        ]
+      },
+      "n4a": {
+        "speaker": "rosa",
+        "say": "Good choice! Anything else?",
+        "tr": "İyi seçim! Başka bir şey?",
+        "replies": [
+          {
+            "examples": [
+              "No, that's all.",
+              "No, thank you.",
+              "That's all, thanks."
+            ],
+            "hint": "No, that's all.",
+            "hintTr": "Hayır, bu kadar.",
+            "next": "n5a"
+          }
+        ]
+      },
+      "n5a": {
+        "speaker": "rosa",
+        "say": "That's eight dollars, please.",
+        "tr": "Sekiz dolar, lütfen.",
+        "replies": [
+          {
+            "examples": [
+              "Can I pay by card?",
+              "Here you are.",
+              "Can I pay by cash?",
+              "Here you go."
+            ],
+            "hint": "Can I pay by card?",
+            "hintTr": "Kartla ödeyebilir miyim?",
+            "next": "n6"
+          }
+        ]
+      },
+      "n4b": {
+        "speaker": "rosa",
+        "say": "No problem. That's three dollars, please.",
+        "tr": "Sorun değil. Üç dolar, lütfen.",
+        "replies": [
+          {
+            "examples": [
+              "Can I pay by card?",
+              "Here you are.",
+              "Can I pay by cash?",
+              "Here you go."
+            ],
+            "hint": "Here you are.",
+            "hintTr": "Buyurun.",
+            "next": "n6"
+          }
+        ]
+      },
+      "n6": {
+        "speaker": "rosa",
+        "say": "Of course. Thank you! Enjoy your day!",
+        "tr": "Tabii ki. Teşekkürler! İyi günler!",
+        "replies": [
+          {
+            "examples": [
+              "Thank you!",
+              "Thanks, bye!",
+              "Thank you, you too!"
+            ],
+            "hint": "Thank you, you too!",
+            "hintTr": "Teşekkürler, size de!",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "speaker": "rosa",
+        "say": "Come again soon!",
+        "tr": "Yine bekleriz!",
+        "replies": []
+      }
+    }
+  },
+  "reward": {
+    "sticker": "☕",
+    "title": "First order",
+    "titleTr": "İlk sipariş"
+  }
+}

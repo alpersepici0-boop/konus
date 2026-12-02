@@ -1,0 +1,227 @@
+{
+  "id": "a1_u08_hobbies",
+  "title": "Free time",
+  "titleTr": "Hobiler",
+  "level": "A1",
+  "characters": {
+    "zoe": {
+      "name": "Zoe",
+      "avatar": "🐬",
+      "voice": {
+        "pitch": 1.15,
+        "rate": 0.45,
+        "locale": "en-GB"
+      }
+    }
+  },
+  "phrases": [
+    {
+      "en": "What do you do in your free time?",
+      "tr": "Boş zamanında ne yaparsın?"
+    },
+    {
+      "en": "I like playing football.",
+      "tr": "Futbol oynamayı severim."
+    },
+    {
+      "en": "Can you swim?",
+      "tr": "Yüzebilir misin?"
+    },
+    {
+      "en": "Yes, I can.",
+      "tr": "Evet, yüzebilirim."
+    },
+    {
+      "en": "No, I can't.",
+      "tr": "Hayır, yüzemem."
+    },
+    {
+      "en": "I play the guitar.",
+      "tr": "Gitar çalarım."
+    },
+    {
+      "en": "Let's play together!",
+      "tr": "Hadi birlikte oynayalım!"
+    }
+  ],
+  "dialog": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "zoe",
+        "say": "Hi! I'm Zoe. What do you do in your free time?",
+        "tr": "Merhaba! Ben Zoe. Boş zamanında ne yaparsın?",
+        "replies": [
+          {
+            "examples": [
+              "I like {hobby}.",
+              "I like playing {hobby}.",
+              "I play {hobby}.",
+              "I love {hobby}.",
+              "I read books."
+            ],
+            "hint": "I like playing football.",
+            "hintTr": "Futbol oynamayı severim.",
+            "next": "n2"
+          }
+        ]
+      },
+      "n2": {
+        "speaker": "zoe",
+        "say": "Cool! Can you swim?",
+        "tr": "Harika! Yüzebilir misin?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I can.",
+              "Yes, I can swim."
+            ],
+            "hint": "Yes, I can.",
+            "hintTr": "Evet, yüzebilirim.",
+            "next": "n3a"
+          },
+          {
+            "examples": [
+              "No, I can't.",
+              "No, I can't swim."
+            ],
+            "hint": "No, I can't.",
+            "hintTr": "Hayır, yüzemem.",
+            "next": "n3b"
+          }
+        ]
+      },
+      "n3a": {
+        "speaker": "zoe",
+        "say": "Me too! I swim every day. Can you play a musical instrument?",
+        "tr": "Ben de! Her gün yüzerim. Bir müzik aleti çalabilir misin?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I can play the {instrument}.",
+              "Yes, I play the {instrument}."
+            ],
+            "hint": "Yes, I can play the guitar.",
+            "hintTr": "Evet, gitar çalabilirim.",
+            "next": "n4a"
+          },
+          {
+            "examples": [
+              "No, I can't.",
+              "No, but I want to learn."
+            ],
+            "hint": "No, but I want to learn.",
+            "hintTr": "Hayır, ama öğrenmek istiyorum.",
+            "next": "n4b"
+          }
+        ]
+      },
+      "n3b": {
+        "speaker": "zoe",
+        "say": "That's okay. I can teach you! Can you play a musical instrument?",
+        "tr": "Sorun değil. Ben öğretirim! Bir müzik aleti çalabilir misin?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I can play the {instrument}.",
+              "Yes, I play the {instrument}."
+            ],
+            "hint": "Yes, I can play the guitar.",
+            "hintTr": "Evet, gitar çalabilirim.",
+            "next": "n4a"
+          },
+          {
+            "examples": [
+              "No, I can't.",
+              "No, but I want to learn."
+            ],
+            "hint": "No, but I want to learn.",
+            "hintTr": "Hayır, ama öğrenmek istiyorum.",
+            "next": "n4b"
+          }
+        ]
+      },
+      "n4a": {
+        "speaker": "zoe",
+        "say": "Wow! Can you play a song for me one day?",
+        "tr": "Vay! Bir gün bana bir şarkı çalar mısın?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, of course!",
+              "Sure!",
+              "Yes, sure."
+            ],
+            "hint": "Yes, of course!",
+            "hintTr": "Evet, tabii ki!",
+            "next": "n5"
+          },
+          {
+            "examples": [
+              "Maybe.",
+              "I'm not very good."
+            ],
+            "hint": "Maybe.",
+            "hintTr": "Belki.",
+            "next": "n5"
+          }
+        ]
+      },
+      "n4b": {
+        "speaker": "zoe",
+        "say": "Great! Music is fun. Do you want to play football with me this weekend?",
+        "tr": "Harika! Müzik eğlencelidir. Bu hafta sonu benimle futbol oynamak ister misin?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, sure!",
+              "Yes, that sounds fun!"
+            ],
+            "hint": "Yes, that sounds fun!",
+            "hintTr": "Evet, eğlenceli olur!",
+            "next": "n5"
+          },
+          {
+            "examples": [
+              "Sorry, I'm busy.",
+              "Maybe next time."
+            ],
+            "hint": "Maybe next time.",
+            "hintTr": "Belki başka zaman.",
+            "next": "n5"
+          }
+        ]
+      },
+      "n5": {
+        "speaker": "zoe",
+        "say": "Awesome! See you later!",
+        "tr": "Süper! Görüşürüz!",
+        "replies": [
+          {
+            "examples": [
+              "Goodbye!",
+              "Bye, see you!",
+              "See you later!",
+              "Bye!",
+              "Thanks, bye!"
+            ],
+            "hint": "See you later!",
+            "hintTr": "Görüşürüz!",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "speaker": "zoe",
+        "say": "Bye!",
+        "tr": "Hoşça kal!",
+        "replies": []
+      }
+    }
+  },
+  "reward": {
+    "sticker": "🎸",
+    "title": "All-rounder",
+    "titleTr": "Çok yönlü"
+  }
+}

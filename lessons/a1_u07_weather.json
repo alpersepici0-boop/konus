@@ -1,0 +1,238 @@
+{
+  "id": "a1_u07_weather",
+  "title": "What's the weather like?",
+  "titleTr": "Hava durumu",
+  "level": "A1",
+  "characters": {
+    "luna": {
+      "name": "Luna",
+      "avatar": "🐧",
+      "voice": {
+        "pitch": 1.2,
+        "rate": 0.44,
+        "locale": "en-US"
+      }
+    }
+  },
+  "phrases": [
+    {
+      "en": "What's the weather like today?",
+      "tr": "Bugün hava nasıl?"
+    },
+    {
+      "en": "It's sunny and warm.",
+      "tr": "Güneşli ve ılık."
+    },
+    {
+      "en": "It's raining.",
+      "tr": "Yağmur yağıyor."
+    },
+    {
+      "en": "It's cold. Wear a coat.",
+      "tr": "Hava soğuk. Mont giy."
+    },
+    {
+      "en": "Take an umbrella.",
+      "tr": "Şemsiye al."
+    },
+    {
+      "en": "I like summer.",
+      "tr": "Yazı severim."
+    },
+    {
+      "en": "My favourite season is spring.",
+      "tr": "En sevdiğim mevsim ilkbahar."
+    }
+  ],
+  "dialog": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "luna",
+        "say": "Brr! It's very cold here in Antarctica. What's the weather like where you are?",
+        "tr": "Brr! Burada Antarktika'da hava çok soğuk. Senin oralarda hava nasıl?",
+        "replies": [
+          {
+            "examples": [
+              "It's sunny.",
+              "It's sunny and warm.",
+              "It's hot.",
+              "It's warm today."
+            ],
+            "hint": "It's sunny and warm.",
+            "hintTr": "Güneşli ve ılık.",
+            "next": "n2a"
+          },
+          {
+            "examples": [
+              "It's raining.",
+              "It's rainy.",
+              "It's cloudy."
+            ],
+            "hint": "It's raining.",
+            "hintTr": "Yağmur yağıyor.",
+            "next": "n2b"
+          },
+          {
+            "examples": [
+              "It's cold.",
+              "It's snowing.",
+              "It's cold and windy."
+            ],
+            "hint": "It's cold.",
+            "hintTr": "Soğuk.",
+            "next": "n2c"
+          }
+        ]
+      },
+      "n2a": {
+        "speaker": "luna",
+        "say": "Lucky you! Do you like summer?",
+        "tr": "Şanslısın! Yazı sever misin?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I love summer.",
+              "Yes, I do.",
+              "Yes, it's my favourite season."
+            ],
+            "hint": "Yes, I love summer.",
+            "hintTr": "Evet, yazı çok severim.",
+            "next": "n3"
+          },
+          {
+            "examples": [
+              "No, I don't.",
+              "Not really.",
+              "Not really. It's too hot.",
+              "No, I like winter."
+            ],
+            "hint": "No, I like winter.",
+            "hintTr": "Hayır, kışı severim.",
+            "next": "n3b"
+          }
+        ]
+      },
+      "n2b": {
+        "speaker": "luna",
+        "say": "Oh, take an umbrella! Do you like summer?",
+        "tr": "Aa, şemsiye al! Yazı sever misin?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I love summer.",
+              "Yes, I do.",
+              "Yes, it's my favourite season."
+            ],
+            "hint": "Yes, I love summer.",
+            "hintTr": "Evet, yazı çok severim.",
+            "next": "n3"
+          },
+          {
+            "examples": [
+              "No, I don't.",
+              "Not really.",
+              "Not really. It's too hot.",
+              "No, I like winter."
+            ],
+            "hint": "No, I like winter.",
+            "hintTr": "Hayır, kışı severim.",
+            "next": "n3b"
+          }
+        ]
+      },
+      "n2c": {
+        "speaker": "luna",
+        "say": "Just like here! Wear a warm coat. Do you like summer?",
+        "tr": "Aynı burası gibi! Kalın bir mont giy. Yazı sever misin?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I love summer.",
+              "Yes, I do.",
+              "Yes, it's my favourite season."
+            ],
+            "hint": "Yes, I love summer.",
+            "hintTr": "Evet, yazı çok severim.",
+            "next": "n3"
+          },
+          {
+            "examples": [
+              "No, I don't.",
+              "Not really.",
+              "Not really. It's too hot.",
+              "No, I like winter."
+            ],
+            "hint": "No, I like winter.",
+            "hintTr": "Hayır, kışı severim.",
+            "next": "n3b"
+          }
+        ]
+      },
+      "n3": {
+        "speaker": "luna",
+        "say": "Me too! So what's your favourite season?",
+        "tr": "Ben de! Peki en sevdiğin mevsim hangisi?",
+        "replies": [
+          {
+            "examples": [
+              "My favourite season is {season}.",
+              "I like {season}.",
+              "{season}."
+            ],
+            "hint": "My favourite season is spring.",
+            "hintTr": "En sevdiğim mevsim ilkbahar.",
+            "next": "n4"
+          }
+        ]
+      },
+      "n3b": {
+        "speaker": "luna",
+        "say": "Interesting! So what's your favourite season?",
+        "tr": "İlginç! Peki en sevdiğin mevsim hangisi?",
+        "replies": [
+          {
+            "examples": [
+              "My favourite season is {season}.",
+              "I like {season}.",
+              "{season}."
+            ],
+            "hint": "My favourite season is spring.",
+            "hintTr": "En sevdiğim mevsim ilkbahar.",
+            "next": "n4"
+          }
+        ]
+      },
+      "n4": {
+        "speaker": "luna",
+        "say": "{season}! Nice. I love winter, of course! See you!",
+        "tr": "Güzel! Ben tabii ki kışı severim! Görüşürüz!",
+        "replies": [
+          {
+            "examples": [
+              "Goodbye!",
+              "Bye, see you!",
+              "See you later!",
+              "Bye!",
+              "Thanks, bye!"
+            ],
+            "hint": "See you later!",
+            "hintTr": "Görüşürüz!",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "speaker": "luna",
+        "say": "Bye!",
+        "tr": "Hoşça kal!",
+        "replies": []
+      }
+    }
+  },
+  "reward": {
+    "sticker": "☀️",
+    "title": "Weather reporter",
+    "titleTr": "Hava sunucusu"
+  }
+}

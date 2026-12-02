@@ -1,0 +1,210 @@
+{
+  "id": "a1_u02_family",
+  "title": "My family",
+  "titleTr": "Ailem",
+  "level": "A1",
+  "characters": {
+    "leo": {
+      "name": "Leo",
+      "avatar": "🐻",
+      "voice": {
+        "pitch": 0.9,
+        "rate": 0.45,
+        "locale": "en-US"
+      }
+    }
+  },
+  "phrases": [
+    {
+      "en": "This is my mother.",
+      "tr": "Bu benim annem."
+    },
+    {
+      "en": "I have one brother and two sisters.",
+      "tr": "Bir erkek, iki kız kardeşim var."
+    },
+    {
+      "en": "My father is a teacher.",
+      "tr": "Babam öğretmen."
+    },
+    {
+      "en": "How old are you?",
+      "tr": "Kaç yaşındasın?"
+    },
+    {
+      "en": "I'm ten years old.",
+      "tr": "On yaşındayım."
+    },
+    {
+      "en": "Do you have any pets?",
+      "tr": "Evcil hayvanın var mı?"
+    },
+    {
+      "en": "I have a cat.",
+      "tr": "Bir kedim var."
+    }
+  ],
+  "dialog": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "leo",
+        "say": "Hi! This is a photo of my family. Do you have brothers or sisters?",
+        "tr": "Merhaba! Bu ailemin fotoğrafı. Kardeşlerin var mı?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I have a brother.",
+              "Yes, I have a sister.",
+              "Yes, I have {number} brothers.",
+              "Yes, I have {number} sisters.",
+              "Yes, I do."
+            ],
+            "hint": "Yes, I have a sister.",
+            "hintTr": "Evet, bir kız kardeşim var.",
+            "next": "n2a"
+          },
+          {
+            "examples": [
+              "No, I don't.",
+              "No, I'm an only child.",
+              "No, I'm the only child."
+            ],
+            "hint": "No, I'm an only child.",
+            "hintTr": "Hayır, tek çocuğum.",
+            "next": "n2b"
+          }
+        ]
+      },
+      "n2a": {
+        "speaker": "leo",
+        "say": "Cool! I have two sisters. What does your mother do?",
+        "tr": "Harika! Benim iki kız kardeşim var. Annen ne iş yapıyor?",
+        "replies": [
+          {
+            "examples": [
+              "She is a {job}.",
+              "She is an {job}.",
+              "My mother is a {job}.",
+              "She works at home."
+            ],
+            "hint": "She is a teacher.",
+            "hintTr": "O bir öğretmen.",
+            "next": "n3"
+          }
+        ]
+      },
+      "n2b": {
+        "speaker": "leo",
+        "say": "Oh, nice and quiet! I have two sisters. What does your mother do?",
+        "tr": "Ne güzel, sessiz sakin! Benim iki kız kardeşim var. Annen ne iş yapıyor?",
+        "replies": [
+          {
+            "examples": [
+              "She is a {job}.",
+              "She is an {job}.",
+              "My mother is a {job}.",
+              "She works at home."
+            ],
+            "hint": "She is a teacher.",
+            "hintTr": "O bir öğretmen.",
+            "next": "n3"
+          }
+        ]
+      },
+      "n3": {
+        "speaker": "leo",
+        "say": "That's great! And do you have a pet?",
+        "tr": "Harika! Peki evcil hayvanın var mı?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I have a {pet}.",
+              "Yes, I have a cat.",
+              "Yes, I have a dog.",
+              "Yes, I do."
+            ],
+            "hint": "Yes, I have a cat.",
+            "hintTr": "Evet, bir kedim var.",
+            "next": "n4a"
+          },
+          {
+            "examples": [
+              "No, I don't.",
+              "No, I don't have a pet."
+            ],
+            "hint": "No, I don't.",
+            "hintTr": "Hayır, yok.",
+            "next": "n4b"
+          }
+        ]
+      },
+      "n4a": {
+        "speaker": "leo",
+        "say": "I love animals! What's its name?",
+        "tr": "Hayvanlara bayılırım! Adı ne?",
+        "replies": [
+          {
+            "examples": [
+              "Its name is {petname}.",
+              "Its name's {petname}.",
+              "It's {petname}.",
+              "{petname}."
+            ],
+            "hint": "Its name is Pamuk.",
+            "hintTr": "Adı Pamuk.",
+            "next": "n5"
+          }
+        ]
+      },
+      "n4b": {
+        "speaker": "leo",
+        "say": "Maybe one day! I have a dog called Max.",
+        "tr": "Belki bir gün! Benim Max adında bir köpeğim var.",
+        "replies": [
+          {
+            "examples": [
+              "That's nice!",
+              "Cool!",
+              "I like dogs.",
+              "Nice!"
+            ],
+            "hint": "That's nice!",
+            "hintTr": "Ne güzel!",
+            "next": "n5"
+          }
+        ]
+      },
+      "n5": {
+        "speaker": "leo",
+        "say": "It was fun to talk about families. See you soon!",
+        "tr": "Aileler hakkında konuşmak eğlenceliydi. Görüşürüz!",
+        "replies": [
+          {
+            "examples": [
+              "Goodbye!",
+              "Bye, see you!",
+              "See you later!",
+              "Bye!",
+              "Thanks, bye!"
+            ],
+            "hint": "See you later!",
+            "hintTr": "Görüşürüz!",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "speaker": "leo",
+        "say": "Bye bye!",
+        "tr": "Hoşça kal!",
+        "replies": []
+      }
+    }
+  },
+  "reward": {
+    "sticker": "🐻",
+    "title": "Family photo",
+    "titleTr": "Aile fotoğrafı"
+  }
+}

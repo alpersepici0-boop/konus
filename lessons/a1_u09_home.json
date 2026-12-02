@@ -1,0 +1,225 @@
+{
+  "id": "a1_u09_home",
+  "title": "My home",
+  "titleTr": "Evim",
+  "level": "A1",
+  "characters": {
+    "oscar": {
+      "name": "Oscar",
+      "avatar": "🐢",
+      "voice": {
+        "pitch": 0.85,
+        "rate": 0.4,
+        "locale": "en-US"
+      }
+    }
+  },
+  "phrases": [
+    {
+      "en": "I live in a flat.",
+      "tr": "Bir dairede oturuyorum."
+    },
+    {
+      "en": "There are three bedrooms.",
+      "tr": "Üç yatak odası var."
+    },
+    {
+      "en": "There is a big kitchen.",
+      "tr": "Büyük bir mutfak var."
+    },
+    {
+      "en": "My room is small but nice.",
+      "tr": "Odam küçük ama güzel."
+    },
+    {
+      "en": "Is there a garden?",
+      "tr": "Bahçe var mı?"
+    },
+    {
+      "en": "There isn't a garden.",
+      "tr": "Bahçe yok."
+    },
+    {
+      "en": "I live with my family.",
+      "tr": "Ailemle yaşıyorum."
+    }
+  ],
+  "dialog": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "oscar",
+        "say": "Hello! I'm Oscar. I live in a little shell! Do you live in a house or a flat?",
+        "tr": "Merhaba! Ben Oscar. Küçük bir kabukta yaşıyorum! Sen müstakil evde mi, dairede mi oturuyorsun?",
+        "replies": [
+          {
+            "examples": [
+              "I live in a house.",
+              "A house."
+            ],
+            "hint": "I live in a house.",
+            "hintTr": "Müstakil evde oturuyorum.",
+            "next": "n2a"
+          },
+          {
+            "examples": [
+              "I live in a flat.",
+              "I live in an apartment.",
+              "A flat.",
+              "An apartment."
+            ],
+            "hint": "I live in a flat.",
+            "hintTr": "Dairede oturuyorum.",
+            "next": "n2b"
+          }
+        ]
+      },
+      "n2a": {
+        "speaker": "oscar",
+        "say": "A house! How many bedrooms are there?",
+        "tr": "Müstakil ev! Kaç yatak odası var?",
+        "replies": [
+          {
+            "examples": [
+              "There are {number} bedrooms.",
+              "{number} bedrooms.",
+              "There is one bedroom.",
+              "Just one."
+            ],
+            "hint": "There are three bedrooms.",
+            "hintTr": "Üç yatak odası var.",
+            "next": "n3"
+          }
+        ]
+      },
+      "n2b": {
+        "speaker": "oscar",
+        "say": "A flat! How many bedrooms are there?",
+        "tr": "Daire! Kaç yatak odası var?",
+        "replies": [
+          {
+            "examples": [
+              "There are {number} bedrooms.",
+              "{number} bedrooms.",
+              "There is one bedroom.",
+              "Just one."
+            ],
+            "hint": "There are three bedrooms.",
+            "hintTr": "Üç yatak odası var.",
+            "next": "n3"
+          }
+        ]
+      },
+      "n3": {
+        "speaker": "oscar",
+        "say": "Nice. Is there a garden?",
+        "tr": "Güzel. Bahçe var mı?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, there is.",
+              "Yes, there is a small garden.",
+              "Yes, we have a garden."
+            ],
+            "hint": "Yes, there is a small garden.",
+            "hintTr": "Evet, küçük bir bahçe var.",
+            "next": "n4a"
+          },
+          {
+            "examples": [
+              "No, there isn't.",
+              "No, but there is a balcony.",
+              "No, there is no garden."
+            ],
+            "hint": "No, there isn't.",
+            "hintTr": "Hayır, yok.",
+            "next": "n4b"
+          }
+        ]
+      },
+      "n4a": {
+        "speaker": "oscar",
+        "say": "I love gardens! Who do you live with?",
+        "tr": "Bahçelere bayılırım! Kiminle yaşıyorsun?",
+        "replies": [
+          {
+            "examples": [
+              "I live with my {who}.",
+              "With my {who}.",
+              "I live alone.",
+              "I live with my family."
+            ],
+            "hint": "I live with my family.",
+            "hintTr": "Ailemle yaşıyorum.",
+            "next": "n5"
+          }
+        ]
+      },
+      "n4b": {
+        "speaker": "oscar",
+        "say": "That's okay! Who do you live with?",
+        "tr": "Olsun! Kiminle yaşıyorsun?",
+        "replies": [
+          {
+            "examples": [
+              "I live with my {who}.",
+              "With my {who}.",
+              "I live alone.",
+              "I live with my family."
+            ],
+            "hint": "I live with my family.",
+            "hintTr": "Ailemle yaşıyorum.",
+            "next": "n5"
+          }
+        ]
+      },
+      "n5": {
+        "speaker": "oscar",
+        "say": "Lovely. What's your favourite room?",
+        "tr": "Ne hoş. En sevdiğin oda hangisi?",
+        "replies": [
+          {
+            "examples": [
+              "My favourite room is the {room}.",
+              "The {room}.",
+              "I like the {room}."
+            ],
+            "hint": "My favourite room is the kitchen.",
+            "hintTr": "En sevdiğim oda mutfak.",
+            "next": "n6"
+          }
+        ]
+      },
+      "n6": {
+        "speaker": "oscar",
+        "say": "The {room}? Great choice! Thanks for the tour. Bye!",
+        "tr": "Harika seçim! Gezdirdiğin için teşekkürler. Hoşça kal!",
+        "replies": [
+          {
+            "examples": [
+              "Goodbye!",
+              "Bye, see you!",
+              "See you later!",
+              "Bye!",
+              "Thanks, bye!"
+            ],
+            "hint": "See you later!",
+            "hintTr": "Görüşürüz!",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "speaker": "oscar",
+        "say": "Bye!",
+        "tr": "Hoşça kal!",
+        "replies": []
+      }
+    }
+  },
+  "reward": {
+    "sticker": "🏡",
+    "title": "Home sweet home",
+    "titleTr": "Yuvam yuvam"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "id": "a1_u06_directions",
+  "title": "Where is the museum?",
+  "titleTr": "Yol tarifi",
+  "level": "A1",
+  "characters": {
+    "ben": {
+      "name": "Ben",
+      "avatar": "🐶",
+      "voice": {
+        "pitch": 0.95,
+        "rate": 0.43,
+        "locale": "en-GB"
+      }
+    }
+  },
+  "phrases": [
+    {
+      "en": "Excuse me, where is the bank?",
+      "tr": "Affedersiniz, banka nerede?"
+    },
+    {
+      "en": "Go straight on.",
+      "tr": "Düz git."
+    },
+    {
+      "en": "Turn left.",
+      "tr": "Sola dön."
+    },
+    {
+      "en": "Turn right.",
+      "tr": "Sağa dön."
+    },
+    {
+      "en": "It's next to the park.",
+      "tr": "Parkın yanında."
+    },
+    {
+      "en": "Is it far?",
+      "tr": "Uzak mı?"
+    },
+    {
+      "en": "Thank you for your help.",
+      "tr": "Yardımın için teşekkürler."
+    }
+  ],
+  "dialog": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "ben",
+        "say": "Hello! You look lost. Can I help you?",
+        "tr": "Merhaba! Kaybolmuş gibisin. Yardım edebilir miyim?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, please. Where is the {place}?",
+              "Excuse me, where is the {place}?",
+              "Yes. I'm looking for the {place}.",
+              "Where is the {place}?"
+            ],
+            "hint": "Yes, please. Where is the museum?",
+            "hintTr": "Evet, lütfen. Müze nerede?",
+            "next": "n2"
+          }
+        ]
+      },
+      "n2": {
+        "speaker": "ben",
+        "say": "The {place}? Go straight on and turn left at the bank.",
+        "tr": "Düz git ve bankadan sola dön.",
+        "replies": [
+          {
+            "examples": [
+              "Sorry, can you repeat that?",
+              "Can you say that again, please?",
+              "Sorry, I don't understand."
+            ],
+            "hint": "Sorry, can you repeat that?",
+            "hintTr": "Pardon, tekrar eder misin?",
+            "next": "n2b"
+          },
+          {
+            "examples": [
+              "Is it far?",
+              "How far is it?"
+            ],
+            "hint": "Is it far?",
+            "hintTr": "Uzak mı?",
+            "next": "n3"
+          },
+          {
+            "examples": [
+              "Thank you!",
+              "Okay, thanks.",
+              "Thanks a lot."
+            ],
+            "hint": "Okay, thanks.",
+            "hintTr": "Tamam, teşekkürler.",
+            "next": "n4"
+          }
+        ]
+      },
+      "n2b": {
+        "speaker": "ben",
+        "say": "Of course. Go straight on. Then turn left at the bank.",
+        "tr": "Tabii. Düz git. Sonra bankadan sola dön.",
+        "replies": [
+          {
+            "examples": [
+              "Is it far?",
+              "Okay. Is it far?",
+              "How far is it?"
+            ],
+            "hint": "Okay. Is it far?",
+            "hintTr": "Tamam. Uzak mı?",
+            "next": "n3"
+          },
+          {
+            "examples": [
+              "Thank you, I understand.",
+              "Got it, thanks."
+            ],
+            "hint": "Got it, thanks.",
+            "hintTr": "Anladım, teşekkürler.",
+            "next": "n4"
+          }
+        ]
+      },
+      "n3": {
+        "speaker": "ben",
+        "say": "No, it's not far. It's about five minutes on foot.",
+        "tr": "Hayır, uzak değil. Yürüyerek beş dakika kadar.",
+        "replies": [
+          {
+            "examples": [
+              "Great, thank you!",
+              "Thanks for your help!",
+              "Thank you very much."
+            ],
+            "hint": "Thanks for your help!",
+            "hintTr": "Yardımın için teşekkürler!",
+            "next": "n4"
+          }
+        ]
+      },
+      "n4": {
+        "speaker": "ben",
+        "say": "You're welcome! Enjoy the {place}!",
+        "tr": "Rica ederim! İyi gezmeler!",
+        "replies": [
+          {
+            "examples": [
+              "Goodbye!",
+              "Bye, see you!",
+              "See you later!",
+              "Bye!",
+              "Thanks, bye!"
+            ],
+            "hint": "See you later!",
+            "hintTr": "Görüşürüz!",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "speaker": "ben",
+        "say": "Have a nice day!",
+        "tr": "İyi günler!",
+        "replies": []
+      }
+    }
+  },
+  "reward": {
+    "sticker": "🧭",
+    "title": "Explorer",
+    "titleTr": "Kaşif"
+  }
+}

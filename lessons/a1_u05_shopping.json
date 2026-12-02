@@ -1,0 +1,271 @@
+{
+  "id": "a1_u05_shopping",
+  "title": "Shopping for clothes",
+  "titleTr": "Alışveriş",
+  "level": "A1",
+  "characters": {
+    "kai": {
+      "name": "Kai",
+      "avatar": "🐨",
+      "voice": {
+        "pitch": 1.0,
+        "rate": 0.45,
+        "locale": "en-US"
+      }
+    }
+  },
+  "phrases": [
+    {
+      "en": "I'm looking for a jacket.",
+      "tr": "Bir ceket arıyorum."
+    },
+    {
+      "en": "What size are you?",
+      "tr": "Bedenin ne?"
+    },
+    {
+      "en": "Medium, please.",
+      "tr": "Orta beden, lütfen."
+    },
+    {
+      "en": "Do you have it in blue?",
+      "tr": "Bunun mavisi var mı?"
+    },
+    {
+      "en": "Can I try it on?",
+      "tr": "Deneyebilir miyim?"
+    },
+    {
+      "en": "It's too big.",
+      "tr": "Çok büyük."
+    },
+    {
+      "en": "I'll take it.",
+      "tr": "Bunu alıyorum."
+    }
+  ],
+  "dialog": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "kai",
+        "say": "Hi there! Can I help you?",
+        "tr": "Merhaba! Yardımcı olabilir miyim?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I'm looking for a {item}.",
+              "I'm looking for a {item}.",
+              "Yes, please. I need a {item}."
+            ],
+            "hint": "I'm looking for a jacket.",
+            "hintTr": "Bir ceket arıyorum.",
+            "next": "n2"
+          },
+          {
+            "examples": [
+              "No, thanks. I'm just looking.",
+              "I'm just looking, thanks."
+            ],
+            "hint": "I'm just looking, thanks.",
+            "hintTr": "Sadece bakıyorum, teşekkürler.",
+            "next": "n1b"
+          }
+        ]
+      },
+      "n1b": {
+        "speaker": "kai",
+        "say": "No problem. These jackets are new. Do you like them?",
+        "tr": "Sorun değil. Bu ceketler yeni geldi. Beğendin mi?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I like them.",
+              "Yes, they're nice."
+            ],
+            "hint": "Yes, they're nice.",
+            "hintTr": "Evet, güzeller.",
+            "next": "n2"
+          },
+          {
+            "examples": [
+              "Not really.",
+              "No, I don't."
+            ],
+            "hint": "Not really.",
+            "hintTr": "Pek değil.",
+            "next": "n1c"
+          }
+        ]
+      },
+      "n1c": {
+        "speaker": "kai",
+        "say": "Okay! Let me know if you need help.",
+        "tr": "Tamam! Yardım gerekirse söyle.",
+        "replies": [
+          {
+            "examples": [
+              "Thank you!",
+              "Thanks!",
+              "Okay, thanks."
+            ],
+            "hint": "Thank you!",
+            "hintTr": "Teşekkürler!",
+            "next": "end"
+          }
+        ]
+      },
+      "n2": {
+        "speaker": "kai",
+        "say": "Great! What size are you?",
+        "tr": "Harika! Bedenin ne?",
+        "replies": [
+          {
+            "examples": [
+              "I'm a {size}.",
+              "Medium, please.",
+              "Small, please.",
+              "Large, please.",
+              "Size {size}."
+            ],
+            "hint": "Medium, please.",
+            "hintTr": "Orta beden, lütfen.",
+            "next": "n3"
+          }
+        ]
+      },
+      "n3": {
+        "speaker": "kai",
+        "say": "Here you are. What colour do you want?",
+        "tr": "Buyur. Hangi rengi istersin?",
+        "replies": [
+          {
+            "examples": [
+              "Do you have it in {color}?",
+              "{color}, please.",
+              "I want a {color} one.",
+              "In {color}, please."
+            ],
+            "hint": "Do you have it in blue?",
+            "hintTr": "Bunun mavisi var mı?",
+            "next": "n4"
+          }
+        ]
+      },
+      "n4": {
+        "speaker": "kai",
+        "say": "Yes, we do! Do you want to try it on?",
+        "tr": "Evet, var! Denemek ister misin?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, please.",
+              "Yes, can I try it on?"
+            ],
+            "hint": "Yes, please.",
+            "hintTr": "Evet, lütfen.",
+            "next": "n5"
+          },
+          {
+            "examples": [
+              "No, it's okay.",
+              "No, thank you."
+            ],
+            "hint": "No, thank you.",
+            "hintTr": "Hayır, teşekkürler.",
+            "next": "n6"
+          }
+        ]
+      },
+      "n5": {
+        "speaker": "kai",
+        "say": "How is it?",
+        "tr": "Nasıl oldu?",
+        "replies": [
+          {
+            "examples": [
+              "It's perfect!",
+              "It's great. I'll take it.",
+              "It's good."
+            ],
+            "hint": "It's perfect!",
+            "hintTr": "Mükemmel!",
+            "next": "n6"
+          },
+          {
+            "examples": [
+              "It's too big.",
+              "It's too small.",
+              "It's too long."
+            ],
+            "hint": "It's too big.",
+            "hintTr": "Çok büyük.",
+            "next": "n5b"
+          }
+        ]
+      },
+      "n5b": {
+        "speaker": "kai",
+        "say": "Let me get you a different size. Try this one. Better?",
+        "tr": "Başka beden getireyim. Bunu dene. Daha iyi mi?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, it's perfect.",
+              "Yes, much better.",
+              "Yes, it's good."
+            ],
+            "hint": "Yes, much better.",
+            "hintTr": "Evet, çok daha iyi.",
+            "next": "n6"
+          }
+        ]
+      },
+      "n6": {
+        "speaker": "kai",
+        "say": "Great. That's forty dollars.",
+        "tr": "Harika. Kırk dolar.",
+        "replies": [
+          {
+            "examples": [
+              "Here you are.",
+              "Can I pay by card?",
+              "Here you go."
+            ],
+            "hint": "Can I pay by card?",
+            "hintTr": "Kartla ödeyebilir miyim?",
+            "next": "n7"
+          }
+        ]
+      },
+      "n7": {
+        "speaker": "kai",
+        "say": "Thank you! Have a nice day!",
+        "tr": "Teşekkürler! İyi günler!",
+        "replies": [
+          {
+            "examples": [
+              "You too!",
+              "Thanks, bye!",
+              "Thank you, you too!"
+            ],
+            "hint": "You too!",
+            "hintTr": "Sana da!",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "speaker": "kai",
+        "say": "Bye!",
+        "tr": "Hoşça kal!",
+        "replies": []
+      }
+    }
+  },
+  "reward": {
+    "sticker": "🛍️",
+    "title": "Smart shopper",
+    "titleTr": "Akıllı alışverişçi"
+  }
+}

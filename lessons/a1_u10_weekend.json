@@ -1,0 +1,183 @@
+{
+  "id": "a1_u10_weekend",
+  "title": "Last weekend",
+  "titleTr": "Geçen hafta sonu",
+  "level": "A1",
+  "characters": {
+    "mia": {
+      "name": "Mia",
+      "avatar": "🦊",
+      "voice": {
+        "pitch": 1.25,
+        "rate": 0.42,
+        "locale": "en-GB"
+      }
+    }
+  },
+  "phrases": [
+    {
+      "en": "What did you do last weekend?",
+      "tr": "Geçen hafta sonu ne yaptın?"
+    },
+    {
+      "en": "I visited my grandparents.",
+      "tr": "Büyükannemle büyükbabamı ziyaret ettim."
+    },
+    {
+      "en": "I watched a film.",
+      "tr": "Bir film izledim."
+    },
+    {
+      "en": "I went to the park.",
+      "tr": "Parka gittim."
+    },
+    {
+      "en": "It was great!",
+      "tr": "Harikaydı!"
+    },
+    {
+      "en": "Did you have fun?",
+      "tr": "Eğlendin mi?"
+    },
+    {
+      "en": "Yes, I did.",
+      "tr": "Evet, eğlendim."
+    }
+  ],
+  "dialog": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "mia",
+        "say": "Hi again! It's Mia. What did you do last weekend?",
+        "tr": "Yine merhaba! Ben Mia. Geçen hafta sonu ne yaptın?",
+        "replies": [
+          {
+            "examples": [
+              "I visited my {who}.",
+              "I watched a film.",
+              "I went to the {place}.",
+              "I stayed at home.",
+              "I played {hobby}.",
+              "I cooked dinner."
+            ],
+            "hint": "I went to the park.",
+            "hintTr": "Parka gittim.",
+            "next": "n2"
+          }
+        ]
+      },
+      "n2": {
+        "speaker": "mia",
+        "say": "Sounds nice! Did you have fun?",
+        "tr": "Kulağa hoş geliyor! Eğlendin mi?",
+        "replies": [
+          {
+            "examples": [
+              "Yes, I did.",
+              "Yes, it was great!",
+              "Yes, it was fun."
+            ],
+            "hint": "Yes, it was great!",
+            "hintTr": "Evet, harikaydı!",
+            "next": "n3a"
+          },
+          {
+            "examples": [
+              "No, I didn't.",
+              "Not really. It was boring.",
+              "No, it was boring."
+            ],
+            "hint": "Not really. It was boring.",
+            "hintTr": "Pek değil. Sıkıcıydı.",
+            "next": "n3b"
+          }
+        ]
+      },
+      "n3a": {
+        "speaker": "mia",
+        "say": "Great! Who were you with?",
+        "tr": "Harika! Kiminleydin?",
+        "replies": [
+          {
+            "examples": [
+              "I was with my {who}.",
+              "With my {who}.",
+              "I went with my {who}.",
+              "I was alone."
+            ],
+            "hint": "I was with my friends.",
+            "hintTr": "Arkadaşlarımlaydım.",
+            "next": "n4"
+          }
+        ]
+      },
+      "n3b": {
+        "speaker": "mia",
+        "say": "Oh, sorry! Who were you with?",
+        "tr": "Ah, üzüldüm! Kiminleydin?",
+        "replies": [
+          {
+            "examples": [
+              "I was with my {who}.",
+              "With my {who}.",
+              "I went with my {who}.",
+              "I was alone."
+            ],
+            "hint": "I was with my friends.",
+            "hintTr": "Arkadaşlarımlaydım.",
+            "next": "n4"
+          }
+        ]
+      },
+      "n4": {
+        "speaker": "mia",
+        "say": "Lovely. And what are you doing next weekend?",
+        "tr": "Ne güzel. Peki gelecek hafta sonu ne yapıyorsun?",
+        "replies": [
+          {
+            "examples": [
+              "I'm going to the {place}.",
+              "I don't know yet.",
+              "I'm staying at home.",
+              "I'm visiting my {who}."
+            ],
+            "hint": "I don't know yet.",
+            "hintTr": "Henüz bilmiyorum.",
+            "next": "n5"
+          }
+        ]
+      },
+      "n5": {
+        "speaker": "mia",
+        "say": "Have a great week! See you soon.",
+        "tr": "İyi haftalar! Yakında görüşürüz.",
+        "replies": [
+          {
+            "examples": [
+              "Goodbye!",
+              "Bye, see you!",
+              "See you later!",
+              "Bye!",
+              "Thanks, bye!"
+            ],
+            "hint": "See you later!",
+            "hintTr": "Görüşürüz!",
+            "next": "end"
+          }
+        ]
+      },
+      "end": {
+        "speaker": "mia",
+        "say": "Bye!",
+        "tr": "Hoşça kal!",
+        "replies": []
+      }
+    }
+  },
+  "reward": {
+    "sticker": "🏆",
+    "title": "A1 champion",
+    "titleTr": "A1 şampiyonu"
+  }
+}

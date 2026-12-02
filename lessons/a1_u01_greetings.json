@@ -1,0 +1,97 @@
+{
+  "id": "a1_u01_greetings",
+  "title": "Nice to meet you!",
+  "titleTr": "Tanışma",
+  "level": "A1",
+  "characters": {
+    "mia": { "name": "Mia", "avatar": "🦊", "voice": { "pitch": 1.25, "rate": 0.42, "locale": "en-GB" } }
+  },
+  "phrases": [
+    { "en": "Hi! My name is Mia.", "tr": "Merhaba! Benim adım Mia." },
+    { "en": "Nice to meet you.", "tr": "Tanıştığıma memnun oldum." },
+    { "en": "How are you?", "tr": "Nasılsın?" },
+    { "en": "I'm fine, thank you.", "tr": "İyiyim, teşekkür ederim." },
+    { "en": "Where are you from?", "tr": "Nerelisin?" },
+    { "en": "I'm from Turkey.", "tr": "Türkiye'denim." },
+    { "en": "See you later!", "tr": "Görüşürüz!" }
+  ],
+  "dialog": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "mia",
+        "say": "Hi! I'm Mia. What's your name?",
+        "tr": "Merhaba! Ben Mia. Senin adın ne?",
+        "replies": [
+          { "examples": ["My name is {name}.", "I'm {name}.", "Hi, I'm {name}.", "Hello, my name is {name}."],
+            "hint": "My name is Alper.", "hintTr": "Benim adım Alper.", "next": "n2" }
+        ]
+      },
+      "n2": {
+        "speaker": "mia",
+        "say": "Nice to meet you, {name}! How are you today?",
+        "tr": "Tanıştığıma memnun oldum! Bugün nasılsın?",
+        "replies": [
+          { "examples": ["I'm fine, thank you.", "I'm good, thanks.", "I'm great!", "Fine, thanks. And you?"],
+            "hint": "I'm fine, thank you.", "hintTr": "İyiyim, teşekkür ederim.", "next": "n3a" },
+          { "examples": ["I'm tired.", "Not so good.", "I'm a little sad."],
+            "hint": "I'm tired.", "hintTr": "Yorgunum.", "next": "n3b" }
+        ]
+      },
+      "n3a": {
+        "speaker": "mia",
+        "say": "Great! Where are you from?",
+        "tr": "Harika! Nerelisin?",
+        "replies": [
+          { "examples": ["I'm from {city}.", "I am from {city}.", "From {city}."],
+            "hint": "I'm from Turkey.", "hintTr": "Türkiye'denim.", "next": "n4" }
+        ]
+      },
+      "n3b": {
+        "speaker": "mia",
+        "say": "Oh no! I hope you feel better soon. Where are you from?",
+        "tr": "Eyvah! Umarım yakında iyileşirsin. Nerelisin?",
+        "replies": [
+          { "examples": ["I'm from {city}.", "I am from {city}.", "From {city}."],
+            "hint": "I'm from Turkey.", "hintTr": "Türkiye'denim.", "next": "n4" }
+        ]
+      },
+      "n4": {
+        "speaker": "mia",
+        "say": "Wow, {city}! I'm from London. Do you like English?",
+        "tr": "Vay, {city}! Ben Londralıyım. İngilizceyi sever misin?",
+        "replies": [
+          { "examples": ["Yes, I do.", "Yes, I like English.", "Yes, I love it."],
+            "hint": "Yes, I do.", "hintTr": "Evet, severim.", "next": "n5a" },
+          { "examples": ["No, I don't.", "Not really.", "It's difficult."],
+            "hint": "Not really.", "hintTr": "Pek sayılmaz.", "next": "n5b" }
+        ]
+      },
+      "n5a": {
+        "speaker": "mia",
+        "say": "Me too! It was nice talking to you, {name}. Goodbye!",
+        "tr": "Ben de! Seninle konuşmak güzeldi. Hoşça kal!",
+        "replies": [
+          { "examples": ["Goodbye!", "Bye, see you!", "See you later!"],
+            "hint": "See you later!", "hintTr": "Görüşürüz!", "next": "end" }
+        ]
+      },
+      "n5b": {
+        "speaker": "mia",
+        "say": "That's okay! We'll make it fun together. Bye, {name}!",
+        "tr": "Sorun değil! Birlikte eğlenceli hale getireceğiz. Hoşça kal!",
+        "replies": [
+          { "examples": ["Goodbye!", "Bye, see you!", "See you later!"],
+            "hint": "See you later!", "hintTr": "Görüşürüz!", "next": "end" }
+        ]
+      },
+      "end": {
+        "speaker": "mia",
+        "say": "See you next time!",
+        "tr": "Bir dahaki sefere görüşürüz!",
+        "replies": []
+      }
+    }
+  },
+  "reward": { "sticker": "🦊", "title": "Mia's new friend", "titleTr": "Mia'nın yeni arkadaşı" }
+}
