@@ -73,6 +73,7 @@ export const NODES = ['words', 'phrases', 'talk'];
 export function completeNode(unitId, node, score = 100) {
   const u = (S.nodes[unitId] ??= {});
   u[node] = Math.max(u[node] ?? 0, score);
+  u.date ??= today();
   save();
 }
 export const nodeDone = (unitId, node) => S.nodes[unitId]?.[node] != null;
@@ -84,17 +85,17 @@ export function setGoal(g) { S.goal = g; save(); }
 
 // ---------- Rozetler ----------
 export const BADGES = [
-  { id: 'first', icon: '🌱', name: 'İlk adım', desc: 'İlk dersini bitir', test: () => Object.keys(S.nodes).length > 0 },
-  { id: 'talk1', icon: '💬', name: 'Buzları kır', desc: 'İlk sohbetini tamamla', test: () => Object.values(S.nodes).some((u) => u.talk != null) },
-  { id: 'streak3', icon: '🔥', name: '3 gün seri', desc: '3 gün üst üste çalış', test: () => S.streak >= 3 },
-  { id: 'streak7', icon: '🏅', name: 'Haftalık seri', desc: '7 gün üst üste çalış', test: () => S.streak >= 7 },
-  { id: 'words25', icon: '📚', name: '25 kelime', desc: '25 kelimeyi pekiştir', test: () => learnedWords() >= 25 },
-  { id: 'words100', icon: '🧠', name: '100 kelime', desc: '100 kelimeyi pekiştir', test: () => learnedWords() >= 100 },
-  { id: 'speaker', icon: '🎤', name: 'Konuşkan', desc: '20 cümleyi sesli doğru söyle', test: () => S.stats.spoken >= 20 },
-  { id: 'perfect', icon: '💎', name: 'Kusursuz sohbet', desc: 'Bir sohbeti 90+ puanla bitir', test: () => Object.values(S.nodes).some((u) => (u.talk ?? 0) >= 90) },
-  { id: 'reviewer', icon: '🔁', name: 'Tekrarcı', desc: '5 tekrar oturumu yap', test: () => S.stats.reviews >= 5 },
-  { id: 'half', icon: '🚀', name: 'Yarı yol', desc: 'A1\'de 5 üniteyi bitir', test: (ids) => ids.filter(unitDone).length >= 5 },
-  { id: 'a1', icon: '🏆', name: 'A1 tamam', desc: 'A1\'in 10 ünitesini bitir', test: (ids) => ids.length > 0 && ids.every(unitDone) },
+  { id: 'first', icon: '🎫', name: 'İlk bilet', desc: 'İlk dersini bitir', test: () => Object.keys(S.nodes).length > 0 },
+  { id: 'talk1', icon: '☕', name: 'İlk buluşma', desc: 'Bir yerliyle ilk sohbetini bitir', test: () => Object.values(S.nodes).some((u) => u.talk != null) },
+  { id: 'streak3', icon: '🧭', name: '3 gün yolda', desc: '3 gün üst üste çalış', test: () => S.streak >= 3 },
+  { id: 'streak7', icon: '🗺️', name: 'Bir hafta yolda', desc: '7 gün üst üste çalış', test: () => S.streak >= 7 },
+  { id: 'words25', icon: '📒', name: 'Cep sözlüğü', desc: '25 kelimeyi pekiştir', test: () => learnedWords() >= 25 },
+  { id: 'words100', icon: '📚', name: 'Kalın sözlük', desc: '100 kelimeyi pekiştir', test: () => learnedWords() >= 100 },
+  { id: 'speaker', icon: '🎙️', name: 'Konuşkan yolcu', desc: '20 cümleyi sesli doğru söyle', test: () => S.stats.spoken >= 20 },
+  { id: 'perfect', icon: '💎', name: 'Kusursuz buluşma', desc: 'Bir sohbeti 90+ puanla bitir', test: () => Object.values(S.nodes).some((u) => (u.talk ?? 0) >= 90) },
+  { id: 'reviewer', icon: '🧳', name: 'Düzenli bavul', desc: '5 bavul tekrarı yap', test: () => S.stats.reviews >= 5 },
+  { id: 'half', icon: '🛫', name: 'Yarı yol', desc: '5 şehirden damga topla', test: (ids) => ids.filter(unitDone).length >= 5 },
+  { id: 'a1', icon: '🛂', name: 'A1 vizesi', desc: 'A1 rotasındaki 10 damgayı topla', test: (ids) => ids.length > 0 && ids.every(unitDone) },
 ];
 /** Yeni kazanılan rozetleri döndürür. */
 export function checkBadges(unitIds) {

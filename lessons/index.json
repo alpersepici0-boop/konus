@@ -6,7 +6,12 @@
       "titleTr": "Tanışma",
       "level": "A1",
       "avatar": "🦊",
-      "scene": "park"
+      "scene": "park",
+      "city": "LONDON",
+      "cityTr": "Londra",
+      "flag": "🇬🇧",
+      "code": "LHR",
+      "landmark": "london"
     },
     {
       "id": "a1_u02_family",
@@ -14,7 +19,12 @@
       "titleTr": "Ailem",
       "level": "A1",
       "avatar": "🐻",
-      "scene": "livingroom"
+      "scene": "livingroom",
+      "city": "DUBLIN",
+      "cityTr": "Dublin",
+      "flag": "🇮🇪",
+      "code": "DUB",
+      "landmark": "dublin"
     },
     {
       "id": "a1_u03_routine",
@@ -22,7 +32,12 @@
       "titleTr": "Günlük rutin",
       "level": "A1",
       "avatar": "🦉",
-      "scene": "bedroom"
+      "scene": "bedroom",
+      "city": "OXFORD",
+      "cityTr": "Oxford",
+      "flag": "🇬🇧",
+      "code": "OXF",
+      "landmark": "oxford"
     },
     {
       "id": "a1_u04_cafe",
@@ -30,7 +45,12 @@
       "titleTr": "Kafede",
       "level": "A1",
       "avatar": "🐼",
-      "scene": "cafe"
+      "scene": "cafe",
+      "city": "NEW YORK",
+      "cityTr": "New York",
+      "flag": "🇺🇸",
+      "code": "JFK",
+      "landmark": "newyork"
     },
     {
       "id": "a1_u05_shopping",
@@ -38,7 +58,12 @@
       "titleTr": "Alışveriş",
       "level": "A1",
       "avatar": "🐨",
-      "scene": "shop"
+      "scene": "shop",
+      "city": "SYDNEY",
+      "cityTr": "Sidney",
+      "flag": "🇦🇺",
+      "code": "SYD",
+      "landmark": "sydney"
     },
     {
       "id": "a1_u06_directions",
@@ -46,7 +71,12 @@
       "titleTr": "Yol tarifi",
       "level": "A1",
       "avatar": "🐶",
-      "scene": "street"
+      "scene": "street",
+      "city": "EDINBURGH",
+      "cityTr": "Edinburgh",
+      "flag": "🇬🇧",
+      "code": "EDI",
+      "landmark": "edinburgh"
     },
     {
       "id": "a1_u07_weather",
@@ -54,7 +84,12 @@
       "titleTr": "Hava durumu",
       "level": "A1",
       "avatar": "🐧",
-      "scene": "snow"
+      "scene": "snow",
+      "city": "ANTARCTICA",
+      "cityTr": "Antarktika",
+      "flag": "🇦🇶",
+      "code": "ANT",
+      "landmark": "antarctica"
     },
     {
       "id": "a1_u08_hobbies",
@@ -62,7 +97,12 @@
       "titleTr": "Hobiler",
       "level": "A1",
       "avatar": "🐬",
-      "scene": "beach"
+      "scene": "beach",
+      "city": "MIAMI",
+      "cityTr": "Miami",
+      "flag": "🇺🇸",
+      "code": "MIA",
+      "landmark": "miami"
     },
     {
       "id": "a1_u09_home",
@@ -70,7 +110,12 @@
       "titleTr": "Evim",
       "level": "A1",
       "avatar": "🐢",
-      "scene": "house"
+      "scene": "house",
+      "city": "WELLINGTON",
+      "cityTr": "Wellington",
+      "flag": "🇳🇿",
+      "code": "WLG",
+      "landmark": "wellington"
     },
     {
       "id": "a1_u10_weekend",
@@ -78,7 +123,12 @@
       "titleTr": "Geçen hafta sonu",
       "level": "A1",
       "avatar": "🦊",
-      "scene": "city"
+      "scene": "city",
+      "city": "LONDON",
+      "cityTr": "Londra'ya dönüş",
+      "flag": "🇬🇧",
+      "code": "LHR",
+      "landmark": "londonsunset"
     }
   ]
 }

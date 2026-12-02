@@ -3,7 +3,7 @@ import { STT, Mic, TTS } from './audio.js';
 import { wordsSession, phrasesSession, reviewSession, placementSession, wordId, phraseId, shuffle } from './exercises.js';
 import * as P from './progress.js';
 import { sfx, setSfx } from './sfx.js';
-import { sceneSvg } from './scenes.js';
+import { landmarkSvg } from './landmarks.js';
 
 const $app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,13 +38,14 @@ async function loadAll() {
   }
 }
 const unitIds = () => UNITS.map((u) => u.id);
+const cityOf = (id) => UNITS.find((u) => u.id === id)?.cityTr ?? '';
+const codeOf = (id) => UNITS.find((u) => u.id === id)?.code ?? '';
 const NODE_INFO = {
-  words: { icon: '📖', name: 'Kelimeler' },
-  phrases: { icon: '🧩', name: 'Cümleler' },
-  talk: { icon: '💬', name: 'Sohbet' },
+  words: { icon: '📒', name: 'Sözlük', hint: 'Şehrin kelimeleri' },
+  phrases: { icon: '✉️', name: 'Kartpostal', hint: 'Kalıp cümleler' },
+  talk: { icon: '☕', name: 'Buluşma', hint: 'Yerel rehberle sohbet' },
 };
 
-/** Sıralı kilit: bir önceki adım bitmeden sonraki açılmaz. Seviye sınavı üniteleri açabilir. */
 function isUnlocked(ui, node) {
   const pl = P.state().placement;
   if (pl && ui < (pl.unlockUnits ?? 0)) return true;
@@ -62,12 +63,11 @@ function topbar({ back = false, title = '' } = {}) {
     return `<header class="bar"><button class="icon" data-act="home" aria-label="Kapat">✕</button>
       <div class="bar-title">${title}</div><span class="w40"></span></header>`;
   }
-  return `<header class="bar">
-    <div class="chip" title="Günlük seri">🔥 <b>${P.streak()}</b></div>
-    <div class="chip" title="Toplam XP">⚡ <b>${P.state().xp}</b></div>
-    <div class="chip lvl" title="Seviye">Lv <b>${P.level()}</b></div>
+  return `<header class="bar passport-bar">
+    <div class="brand"><small>PASAPORT · PASSPORT</small><b>Konuş</b></div>
     <span class="grow"></span>
-    <div class="toggle">${settings.kid ? 'Çocuk' : 'Yetişkin'} <button class="switch ${settings.kid ? 'on' : ''}" data-act="kid" aria-label="Çocuk modu"></button></div>
+    <div class="chip" title="Toplam mil">✈ <b>${P.state().xp}</b> <small>mil</small></div>
+    <div class="chip" title="Günlük seri">🔥 <b>${P.streak()}</b></div>
   </header>`;
 }
 
@@ -75,7 +75,7 @@ function tabbar(active) {
   const due = P.dueIds().length;
   const tab = (id, icon, label, badge = '') =>
     `<button class="tab ${active === id ? 'on' : ''}" data-act="${id}"><span>${icon}</span>${label}${badge}</button>`;
-  return `<nav class="tabs">${tab('home', '🗺️', 'Harita')}${tab('review', '🔁', 'Tekrar', due ? `<i class="dot">${due}</i>` : '')}${tab('stats', '📊', 'Gelişim')}</nav>`;
+  return `<nav class="tabs">${tab('home', '🧭', 'Rota')}${tab('review', '🧳', 'Bavul', due ? `<i class="dot">${due}</i>` : '')}${tab('stats', '🛂', 'Pasaport')}</nav>`;
 }
 
 function bannerHtml() {
@@ -182,30 +182,37 @@ screens.home = () => {
   const tx = P.todayXP();
   const due = P.dueIds().length;
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  let firstOpen = null;
-  const units = UNITS.map((u, ui) => {
+  let current = null;
+  const tickets = UNITS.map((u, ui) => {
     const L = LESSONS[u.id];
-    const nodes = P.NODES.map((n, ni) => {
-      const done = P.nodeDone(u.id, n);
+    const ch = Object.values(L.characters)[0];
+    const done = P.unitDone(u.id);
+    const anyOpen = P.NODES.some((n) => isUnlocked(ui, n));
+    const legs = P.NODES.map((n) => {
+      const d = P.nodeDone(u.id, n);
       const open = isUnlocked(ui, n);
-      const isNext = open && !done && !firstOpen;
-      if (isNext) firstOpen = `${u.id}:${n}`;
-      const off = [0, 1, 0][ni] ? 'mid' : ni === 0 ? 'left' : 'right';
-      return `<div class="node-wrap ${off}">
-        <button class="node ${done ? 'done' : ''} ${open ? '' : 'locked'} ${isNext ? 'next' : ''}" data-act="node" data-u="${u.id}" data-n="${n}" ${open ? '' : 'aria-disabled="true"'}>
-          <span>${open ? (done ? '✓' : NODE_INFO[n].icon) : '🔒'}</span></button>
-        <div class="node-label">${NODE_INFO[n].name}${n === 'talk' && done ? ` <small>${'⭐'.repeat(starsFor(st.nodes[u.id].talk))}</small>` : ''}</div>
-        ${isNext ? '<div class="start-pop">BAŞLA</div>' : ''}
-      </div>`;
+      const isNext = open && !d && !current;
+      if (isNext) current = u.id;
+      return `<button class="leg ${d ? 'done' : ''} ${open ? '' : 'locked'} ${isNext ? 'next' : ''}" data-act="node" data-u="${u.id}" data-n="${n}" ${open ? '' : 'aria-disabled="true"'}>
+        <span class="leg-i">${d ? '✓' : open ? NODE_INFO[n].icon : '🔒'}</span><span class="leg-t">${NODE_INFO[n].name}</span></button>`;
     }).join('');
-    return `<section class="unit ${P.unitDone(u.id) ? 'complete' : ''}">
-      <div class="unit-head scene-${L.scene}">
-        <div class="unit-scene">${sceneSvg(L.scene)}</div>
-        <div class="unit-text"><small>A1 · Ünite ${ui + 1}</small><b>${esc(u.titleTr)}</b><span>${esc(u.title)}</span></div>
-        <div class="unit-av">${u.avatar}</div>
-      </div>
-      <div class="path">${nodes}</div>
-    </section>`;
+    const isCur = current === u.id;
+    const date = st.nodes[u.id]?.date;
+    return `<div class="stop ${done ? 'visited' : ''} ${isCur ? 'current' : ''} ${anyOpen ? '' : 'far'}">
+      <div class="rail"><span class="pin">${done ? '●' : isCur ? '✈' : '○'}</span></div>
+      <article class="ticket">
+        <div class="stub"><small>KOD</small><b>${u.code}</b><span class="flag">${u.flag}</span><small>Ü${ui + 1}</small></div>
+        <div class="tmain">
+          <div class="t-art">${landmarkSvg(u.landmark)}</div>
+          <div class="t-top"><small>VARIŞ · ${esc(u.city)}</small>${isCur ? '<span class="now">ŞİMDİ</span>' : ''}</div>
+          <div class="t-city">${esc(u.cityTr)}</div>
+          <div class="t-topic">${esc(u.titleTr)} · <i>${esc(u.title)}</i></div>
+          <div class="t-guide"><span class="guide-av">${ch.avatar}</span>Rehber: <b>${esc(ch.name)}</b></div>
+          <div class="legs">${legs}</div>
+        </div>
+        ${done ? `<div class="stamp"><b>${esc(u.city)}</b><span>VISITED</span><small>${starsText(st.nodes[u.id].talk)}</small></div>` : ''}
+      </article>
+    </div>`;
   }).join('');
 
   $app.innerHTML = `${topbar()}
@@ -213,19 +220,21 @@ screens.home = () => {
     <div id="banner">${bannerHtml()}</div>
     ${!standalone && /iPhone|iPad/.test(navigator.userAgent) ? '<div class="banner">İpucu: ••• › Paylaş › <b>Ana Ekrana Ekle</b>; Konuş normal bir uygulama gibi açılsın.</div>' : ''}
     <div class="today">
-      ${ring(tx / goal, 64, `<b>${Math.min(tx, goal)}</b><small>/${goal}</small>`)}
-      <div class="grow"><b>Günlük hedef</b><div class="note">${tx >= goal ? 'Bugünkü hedefi tamamladın! 🎉' : `Hedefe ${goal - tx} XP kaldı`}</div></div>
-      ${due ? `<button class="pill" data-act="review">🔁 Tekrar · ${due}</button>` : ''}
+      ${ring(tx / goal, 66, `<b>${Math.min(tx, goal)}</b><small>/${goal} mil</small>`)}
+      <div class="grow"><b class="serif">Bugünkü yolculuk</b><div class="note">${tx >= goal ? 'Bugünün rotası tamam, iyi yolculuklar! 🎉' : `Hedefe ${goal - tx} mil kaldı`}</div></div>
+      ${due ? `<button class="pill" data-act="review">🧳 Bavul · ${due}</button>` : ''}
     </div>
-    ${!st.placement ? `<button class="card placement" data-act="placement"><span class="emoji">🎯</span><span class="grow"><b>Seviyeni öğren</b><div class="note">3 dakikalık sınav: bildiğin üniteleri atla</div></span><span>›</span></button>` : ''}
-    ${units}
-    <div class="note center">A2 üniteleri yakında</div>
+    ${!st.placement ? `<button class="visa-card" data-act="placement"><span class="visa-i">🛂</span><span class="grow"><b class="serif">Vize görüşmesi</b><div class="note">3 dakikalık seviye sınavı. Bildiğin şehirleri atla.</div></span><span class="arrow">›</span></button>` : ''}
+    <div class="route-head"><span class="serif">A1 Rotası</span><small>${UNITS.filter((u) => P.unitDone(u.id)).length}/${UNITS.length} damga</small></div>
+    <div class="route">${tickets}</div>
+    <div class="note center route-end">A2 rotası yakında: yeni şehirler, yeni rehberler ✈</div>
   </main>
   ${tabbar('home')}`;
-  const next = document.querySelector('.node.next');
-  if (next && !screens.home.scrolled) { screens.home.scrolled = true; next.scrollIntoView({ block: 'center' }); }
+  const cur = document.querySelector('.stop.current');
+  if (cur && !screens.home.scrolled) { screens.home.scrolled = true; cur.scrollIntoView({ block: 'center' }); }
 };
 const starsFor = (s) => (s >= 85 ? 3 : s >= 65 ? 2 : 1);
+const starsText = (s) => '★'.repeat(starsFor(s ?? 0)) + '☆'.repeat(3 - starsFor(s ?? 0));
 
 // ---------- Ders oturumu (alıştırmalar) ----------
 let R = null;
@@ -238,8 +247,8 @@ function startSession(kind, items, meta = {}) {
 
 screens.node = (unitId, node) => {
   const L = LESSONS[unitId];
-  if (node === 'words') startSession('words', wordsSession(L, ALL_WORDS), { unitId, node, title: `${L.titleTr} · Kelimeler` });
-  else if (node === 'phrases') startSession('phrases', phrasesSession(L, ALL_PHRASES), { unitId, node, title: `${L.titleTr} · Cümleler` });
+  if (node === 'words') startSession('words', wordsSession(L, ALL_WORDS), { unitId, node, title: `${cityOf(unitId)} · Sözlük`, code: codeOf(unitId) });
+  else if (node === 'phrases') startSession('phrases', phrasesSession(L, ALL_PHRASES), { unitId, node, title: `${cityOf(unitId)} · Kartpostal`, code: codeOf(unitId) });
   else startTalk(unitId);
 };
 
@@ -250,18 +259,18 @@ screens.review = () => {
   if (!ids.length) {
     onHeard = null;
     $app.innerHTML = `${topbar()}<main class="center-col">
-      <div class="big-emoji">🌤️</div><h2>Tekrar edilecek bir şey yok</h2>
-      <p class="note">Yeni kelime ve cümle öğrendikçe, unutmaya başlayacağın zamanda burada karşına çıkarlar.</p>
-      <button class="primary" data-act="home">Haritaya dön</button></main>${tabbar('review')}`;
+      <div class="big-emoji">🧳</div><h2 class="serif">Bavulun şimdilik boş</h2>
+      <p class="note">Öğrendiğin kelime ve cümleler, unutmaya başlayacağın zamanda bavuluna geri gelir.</p>
+      <button class="primary" data-act="home">Rotaya dön</button></main>${tabbar('review')}`;
     return;
   }
   const items = reviewSession(shuffle(ids), WORDS_BY_ID, PHRASES_BY_ID, ALL_WORDS, ALL_PHRASES, (id) => LESSONS[UNIT_OF[id]].vocab);
-  startSession('review', items, { title: mode === 'due' ? 'Günlük tekrar' : 'Zayıf noktalar' });
+  startSession('review', items, { title: mode === 'due' ? 'Bavul tekrarı' : 'Gümrükte takılanlar' });
 };
 
 screens.placement = async () => {
   PLACEMENT ??= (await (await fetch('lessons/placement.json')).json()).questions;
-  startSession('placement', placementSession(PLACEMENT), { title: 'Seviye sınavı' });
+  startSession('placement', placementSession(PLACEMENT), { title: 'Vize görüşmesi', code: '🛂' });
 };
 
 function sessionLevel() {
@@ -321,7 +330,7 @@ function renderExercise() {
   }
 
   $app.innerHTML = `${topbar({ back: true, title: esc(R.meta.title) })}
-    <div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="flight"><div class="flight-line"><i style="width:${pct}%"></i></div><span class="plane" style="left:${pct}%">✈</span><span class="flight-end">${esc(R.meta.code ?? '🏁')}</span></div>
     <main class="ex">${body}</main>
     <div class="sheet" id="sheet"></div>`;
 }
@@ -432,16 +441,16 @@ function finishSession() {
   onHeard = null;
   const acc = R.total ? Math.round((R.correct / R.total) * 100) : 100;
   if (R.kind === 'placement') return finishPlacement();
-  let bonus = 20;
+  const bonus = 20;
   if (R.kind === 'review') P.countReview();
   if (R.meta.unitId) P.completeNode(R.meta.unitId, R.meta.node, acc);
   P.addXP(R.xp + bonus);
   const badges = P.checkBadges(unitIds());
   const uniq = [...new Set(R.mistakes)].slice(0, 4);
   showDone({
-    icon: R.kind === 'review' ? '🔁' : NODE_INFO[R.meta.node]?.icon ?? '🎉',
-    title: R.kind === 'review' ? 'Tekrar tamam!' : 'Ders tamam!',
-    stats: [['⚡', `+${R.xp + bonus} XP`], ['🎯', `%${acc} doğru`], ['⏱️', `${Math.max(1, Math.round((Date.now() - R.t0) / 60000))} dk`]],
+    icon: R.kind === 'review' ? '🧳' : NODE_INFO[R.meta.node]?.icon ?? '🎫',
+    title: R.kind === 'review' ? 'Bavul düzenlendi!' : `${NODE_INFO[R.meta.node].name} tamam!`,
+    stats: [['✈', `+${R.xp + bonus} mil`], ['🎯', `%${acc} doğru`], ['⏱️', `${Math.max(1, Math.round((Date.now() - R.t0) / 60000))} dk`]],
     mistakes: uniq, badges,
   });
 }
@@ -449,34 +458,39 @@ function finishSession() {
 function finishPlacement() {
   const lv = R.levels;
   const a1 = lv.a1?.ok ?? 0, a2 = lv.a2?.ok ?? 0, b1 = lv.b1?.ok ?? 0;
-  let level = 'A1', unlock = 0, msg = 'Baştan başlamak en doğrusu. Ünite 1 seni bekliyor!';
-  if (a1 >= 4) { unlock = 5; msg = 'Temelin iyi: ilk 5 ünite açıldı, istediğinden başla.'; }
-  if (a1 >= 4 && a2 >= 3) { level = 'A2'; unlock = 10; msg = 'A1 ünitelerinin hepsi açıldı. A2 üniteleri yakında geliyor.'; }
-  if (a1 >= 4 && a2 >= 3 && b1 >= 2) { level = 'B1'; unlock = 10; msg = 'Seviyen B1 civarı. Şimdilik A1 sohbetleriyle akıcılık çalışabilirsin; üst seviyeler yolda.'; }
+  let level = 'A1', unlock = 0, msg = 'Yolculuğa Londra\'dan başlamak en doğrusu. Mia seni bekliyor!';
+  if (a1 >= 4) { unlock = 5; msg = 'Temelin iyi: ilk 5 şehrin kapısı açıldı, istediğinden başla.'; }
+  if (a1 >= 4 && a2 >= 3) { level = 'A2'; unlock = 10; msg = 'A1 rotasındaki bütün şehirler açıldı. A2 rotası yakında.'; }
+  if (a1 >= 4 && a2 >= 3 && b1 >= 2) { level = 'B1'; unlock = 10; msg = 'Seviyen B1 civarı. Şimdilik A1 buluşmalarıyla akıcılık çalışabilirsin; üst rotalar yolda.'; }
   P.setPlacement({ level, unlockUnits: unlock, date: P.today(), a1, a2, b1 });
   P.addXP(20);
   sfx.done();
   $app.innerHTML = `<main class="center-col done">
-    <div class="big-emoji pop">🎯</div><h2>Seviyen: ${level}</h2>
+    <div class="big-stamp visa"><b>VİZE ${level}</b><span>ONAYLANDI · APPROVED</span><small>${stampDate()}</small></div>
+    <h2 class="serif">Vize görüşmesi bitti</h2>
     <div class="note">A1: ${a1}/5 · A2: ${a2}/4 · B1: ${b1}/3</div>
-    <p>${msg}</p><div class="spacer"></div><button class="primary" data-act="home">Haritaya git</button></main>`;
+    <p>${msg}</p><div class="spacer"></div><button class="primary" data-act="home">Rotaya git</button></main>`;
 }
 
-function showDone({ icon, title, stats, mistakes = [], badges = [], sticker = '' }) {
+function showDone({ icon, title, stats, mistakes = [], badges = [], stamp = null }) {
   sfx.done();
+  const hero = stamp
+    ? `<div class="big-stamp"><b>${esc(stamp.city)}</b><span>${esc(stamp.line)}</span><small>${esc(stamp.date)}</small></div>`
+    : `<div class="big-emoji pop">${icon}</div>`;
   $app.innerHTML = `<main class="center-col done">
     <canvas class="confetti" id="confetti"></canvas>
-    <div class="big-emoji pop">${sticker || icon}</div>
-    <h2>${title}</h2>
+    ${hero}
+    <h2 class="serif">${title}</h2>
     <div class="stat-row">${stats.map(([i, t]) => `<div class="stat"><span>${i}</span><b>${t}</b></div>`).join('')}</div>
-    ${badges.map((b) => `<div class="badge-won"><span>${b.icon}</span><div><b>Yeni rozet: ${esc(b.name)}</b><div class="note">${esc(b.desc)}</div></div></div>`).join('')}
-    ${mistakes.length ? `<div class="work"><b>Üzerinde çalışalım</b>${mistakes.map((w) => `<button data-act="say" data-text="${esc(w)}">🔊 ${esc(w)}</button>`).join('')}</div>` : ''}
+    ${badges.map((b) => `<div class="badge-won"><span>${b.icon}</span><div><b>Yeni hatıra: ${esc(b.name)}</b><div class="note">${esc(b.desc)}</div></div></div>`).join('')}
+    ${mistakes.length ? `<div class="work"><b>Not defterine: tekrar bak</b>${mistakes.map((w) => `<button data-act="say" data-text="${esc(w)}">🔊 ${esc(w)}</button>`).join('')}</div>` : ''}
     <div class="spacer"></div>
-    <button class="primary" data-act="home">Devam</button>
+    <button class="primary" data-act="home">Rotaya dön</button>
   </main>`;
   confetti(document.getElementById('confetti'));
   if (badges.length) setTimeout(() => sfx.badge(), 700);
 }
+const stampDate = () => new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
 
 function confetti(canvas) {
   const dpr = window.devicePixelRatio || 1;
@@ -516,10 +530,14 @@ function startTalk(unitId) {
 function renderTalk(talking = false) {
   const { lesson, chat } = T;
   const ch = Object.values(lesson.characters)[0];
-  $app.innerHTML = `${topbar({ back: true, title: `${esc(lesson.titleTr)} · Sohbet` })}
-  <div class="stage">${sceneSvg(lesson.scene)}<div class="actor ${talking ? 'talking' : ''}" id="actor">${ch.avatar}</div>
-    <div class="actor-name">${esc(ch.name)}</div>
-    <button class="slow-btn ${settings.slow ? 'on' : ''}" data-act="slow">🐢 Yavaş</button></div>
+  const u = UNITS.find((x) => x.id === lesson.id);
+  $app.innerHTML = `${topbar({ back: true, title: `${esc(u.cityTr)} · Buluşma` })}
+  <div class="postcard">
+    <div class="pc-img">${landmarkSvg(u.landmark)}<div class="actor ${talking ? 'talking' : ''}" id="actor">${ch.avatar}</div></div>
+    <div class="pc-stamp"><span>${u.flag}</span><small>${u.code}</small></div>
+    <div class="pc-caption">Greetings from <b>${esc(u.city)}</b> · Rehber: ${esc(ch.name)}</div>
+    <button class="slow-btn ${settings.slow ? 'on' : ''}" data-act="slow">🐢 Yavaş</button>
+  </div>
   <main class="talk">
     <div class="chat" id="chat">${chat.map((m) => `<div class="msg ${m.kind}">
       ${m.kind === 'tip' ? '<span class="av">💡</span>' : ''}
@@ -567,12 +585,14 @@ function finishTalk() {
   const xp = T.xp + 20;
   P.addXP(xp);
   const badges = P.checkBadges(unitIds());
-  const stars = starsFor(avg);
-  const r = T.lesson.reward;
+  const u = UNITS.find((x) => x.id === unitId);
+  const unitDone = P.unitDone(unitId);
   onHeard = null;
   setTimeout(() => showDone({
-    sticker: r.sticker, title: `${esc(r.titleTr)} ${'⭐'.repeat(stars)}`,
-    stats: [['⚡', `+${xp} XP`], ['🎤', `Puan ${avg}`], ['🏁', P.unitDone(unitId) ? 'Ünite bitti' : 'Sohbet bitti']],
+    stamp: unitDone ? { city: u.city, line: `VISITED · ${starsText(avg)}`, date: stampDate() } : null,
+    icon: '☕',
+    title: unitDone ? `${esc(u.cityTr)} damgası pasaportunda!` : `Buluşma tamam ${starsText(avg)}`,
+    stats: [['✈', `+${xp} mil`], ['🎙️', `Puan ${avg}`], ['🛂', unitDone ? 'Damga' : 'Buluşma']],
     mistakes: e.topMistakes(), badges,
   }), 500);
 }
@@ -587,40 +607,60 @@ screens.stats = () => {
   const bars = days.map((d, i) => {
     const h = Math.round((d.xp / maxXp) * 90);
     const wd = dn[new Date(d.day + 'T12:00:00').getDay()];
-    return `<g><rect x="${i * 44 + 8}" y="${100 - h}" width="28" height="${h}" rx="5" class="${d.xp >= st.goal ? 'bar-ok' : 'bar'}"/>
+    return `<g><rect x="${i * 44 + 8}" y="${100 - h}" width="28" height="${h}" rx="4" class="${d.xp >= st.goal ? 'bar-ok' : 'bar'}"/>
       <text x="${i * 44 + 22}" y="116" text-anchor="middle" class="bar-t">${wd}</text>
       ${d.xp ? `<text x="${i * 44 + 22}" y="${96 - h}" text-anchor="middle" class="bar-v">${d.xp}</text>` : ''}</g>`;
+  }).join('');
+  const stamps = UNITS.map((u, i) => {
+    const done = P.unitDone(u.id);
+    const rot = [-8, 6, -3, 9, -6, 4, -10, 7, -4, 5][i % 10];
+    return done
+      ? `<div class="pstamp s${i % 4}" style="--r:${rot}deg"><b>${esc(u.city)}</b><span>${u.flag}</span><small>${starsText(st.nodes[u.id].talk)}</small></div>`
+      : `<div class="pstamp empty"><span>${u.code}</span></div>`;
   }).join('');
   const done = UNITS.filter((u) => P.unitDone(u.id)).length;
   const acc = st.stats.answered ? Math.round((st.stats.correct / st.stats.answered) * 100) : 0;
   const weak = P.weakIds(6).map((w) => WORDS_BY_ID[w.id]?.en ?? PHRASES_BY_ID[w.id]?.en ?? w.id.slice(2)).filter(Boolean);
   $app.innerHTML = `${topbar()}
   <main class="scroll">
-    <div class="level-card">${ring(P.levelProgress(), 72, `<b>${P.level()}</b><small>seviye</small>`)}
-      <div class="grow"><b>${st.xp} XP</b><div class="note">${st.placement ? `Sınav sonucu: ${st.placement.level}` : 'Seviye sınavına henüz girmedin'}</div></div></div>
+    <section class="idpage">
+      <div class="id-top"><small>PASAPORT · PASSPORT · TÜRKİYE</small><span>🛂</span></div>
+      <div class="id-body">
+        <div class="photo">${settings.kid ? '🧒' : '🧑'}</div>
+        <div class="id-fields">
+          <div><small>Vize / Visa</small><b>${st.placement?.level ?? 'A1'}</b></div>
+          <div><small>Seviye / Level</small><b>${P.level()}</b></div>
+          <div><small>Toplam mil / Miles</small><b>${st.xp}</b></div>
+          <div><small>Seri / Streak</small><b>${P.streak()} gün</b></div>
+        </div>
+      </div>
+      <div class="mrz">P&lt;TUR&lt;&lt;KONUS&lt;&lt;${String(st.xp).padStart(6, '0')}&lt;&lt;A1&lt;${String(done).padStart(2, '0')}&lt;&lt;&lt;&lt;&lt;&lt;</div>
+    </section>
     <div class="kpis">
-      <div class="kpi"><span>🔥</span><b>${P.streak()}</b><small>gün seri</small></div>
-      <div class="kpi"><span>🧠</span><b>${P.learnedWords()}</b><small>kelime</small></div>
-      <div class="kpi"><span>🏁</span><b>${done}/${UNITS.length}</b><small>ünite</small></div>
+      <div class="kpi"><span>📒</span><b>${P.learnedWords()}</b><small>kelime</small></div>
+      <div class="kpi"><span>🛂</span><b>${done}/${UNITS.length}</b><small>damga</small></div>
       <div class="kpi"><span>🎯</span><b>%${acc}</b><small>doğruluk</small></div>
+      <div class="kpi"><span>🎙️</span><b>${st.stats.spoken}</b><small>konuşma</small></div>
     </div>
-    <div class="section">Son 7 gün</div>
+    <div class="section">Damgalar</div>
+    <div class="stamps">${stamps}</div>
+    <div class="section">Son 7 gün (mil)</div>
     <div class="card col"><svg viewBox="0 0 308 122" class="chart">${bars}</svg>
-      <div class="note">Yeşil çubuk: günlük ${st.goal} XP hedefi tamam</div></div>
-    <div class="section">Rozetler</div>
+      <div class="note">Yeşil: o günün ${st.goal} millik hedefi tamam</div></div>
+    <div class="section">Hatıralar</div>
     <div class="badges">${P.BADGES.map((b) => `<div class="badge ${st.badges[b.id] ? 'got' : ''}" title="${esc(b.desc)}"><span>${b.icon}</span><small>${esc(b.name)}</small></div>`).join('')}</div>
-    ${weak.length ? `<div class="section">En çok zorlandıkların</div><div class="card col">${weak.map((w) => `<button class="row-btn" data-act="say" data-text="${esc(w)}">🔊 ${esc(w)}</button>`).join('')}
-      <button class="pill" data-act="review">Bunları çalış</button></div>` : ''}
+    ${weak.length ? `<div class="section">Gümrükte takılanlar</div><div class="card col">${weak.map((w) => `<button class="row-btn" data-act="say" data-text="${esc(w)}">🔊 ${esc(w)}</button>`).join('')}
+      <button class="pill" data-act="review">Bavula koy, çalış</button></div>` : ''}
     <div class="section">Ayarlar</div>
     <div class="card col">
       <div class="set-row">Çocuk modu <button class="switch ${settings.kid ? 'on' : ''}" data-act="kid"></button></div>
       <div class="set-row">Yavaş konuşma <button class="switch ${settings.slow ? 'on' : ''}" data-act="slow"></button></div>
       <div class="set-row">Ses efektleri <button class="switch ${settings.sfx ? 'on' : ''}" data-act="sfx"></button></div>
-      <div class="set-row">Günlük hedef <select id="goal">${[30, 50, 80, 120].map((g) => `<option ${g === st.goal ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
+      <div class="set-row">Günlük hedef <select id="goal">${[30, 50, 80, 120].map((g) => `<option value="${g}" ${g === st.goal ? 'selected' : ''}>${g} mil</option>`).join('')}</select></div>
     </div>
+    <button class="card" data-act="placement"><span class="emoji">🛂</span><span class="grow"><b>Vize görüşmesi</b><div class="note">${st.placement ? 'Seviye sınavına yeniden gir' : 'Seviye sınavı · 3 dakika'}</div></span></button>
     <button class="card" data-act="test"><span class="emoji">⏱️</span><span class="grow"><b>Motor testi</b><div class="note">Konuşma tanıma hızı ve doğruluğu</div></span></button>
-    <button class="card" data-act="placement"><span class="emoji">🎯</span><span class="grow"><b>Seviye sınavı</b><div class="note">${st.placement ? 'Yeniden gir' : '3 dakika'}</div></span></button>
-    <button class="secondary danger" data-act="reset">İlerlemeyi sıfırla</button>
+    <button class="secondary danger" data-act="reset">Pasaportu sıfırla</button>
   </main>${tabbar('stats')}`;
   document.getElementById('goal').onchange = (e) => { P.setGoal(Number(e.target.value)); };
 };
@@ -676,7 +716,7 @@ $app.addEventListener('click', async (ev) => {
     case 'test': go('test'); break;
     case 'placement': go('placement'); break;
     case 'node':
-      if (el.getAttribute('aria-disabled')) { toast('🔒 Önce önceki adımı bitir'); sfx.wrong(); break; }
+      if (el.getAttribute('aria-disabled')) { toast('🔒 Bu bilet henüz açılmadı: önce önceki durağı bitir'); sfx.wrong(); break; }
       go('node', el.dataset.u, el.dataset.n); break;
     case 'say': case 'say-bot': TTS.say(el.dataset.text); break;
     case 'opt': handleOption(Number(el.dataset.i)); break;
