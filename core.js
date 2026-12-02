@@ -144,6 +144,8 @@ export function score(expected, heard, level = 'a1') {
 }
 
 // ---------------- Diyalog motoru ----------------
+// Küçük yapı kelimeleri tek başına "çalışılacak kelime" olarak gösterilmez.
+const STOP = new Set(['i', 'a', 'an', 'the', 'is', 'am', 'are', 'to', 'you', 'it', 'my', 'me', 'do', 'of', 'in', 'at', 'and', 'on', 'we', 'he', 'she']);
 const PROPER = new Set(['name', 'city', 'petname', 'country']);
 const FILLERS = new Set(['please', 'thanks', 'well', 'um', 'uh', 'oh', 'sorry']);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -225,7 +227,8 @@ export class DialogEngine {
   #advance(reply) { this.current = reply.next; this.attempts = 0; }
 
   topMistakes(n = 3) {
-    return Object.entries(this.sessionMistakes).sort((a, b) => b[1] - a[1]).slice(0, n).map((e) => e[0]);
+    return Object.entries(this.sessionMistakes).filter(([w]) => !STOP.has(w))
+      .sort((a, b) => b[1] - a[1]).slice(0, n).map((e) => e[0]);
   }
 
   get averageScore() {

@@ -1,0 +1,140 @@
+{
+  "questions": [
+    {
+      "lvl": "a1",
+      "type": "choose",
+      "q": "___ name is Sarah.",
+      "qTr": "Onun adı Sarah. / Benim adım…",
+      "options": [
+        "My",
+        "I",
+        "Me"
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "a1",
+      "type": "listen",
+      "audio": "Where are you from?",
+      "q": "Duyduğun cümle ne demek?",
+      "options": [
+        "Nerelisin?",
+        "Neredesin?",
+        "Nereye gidiyorsun?"
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "a1",
+      "type": "choose",
+      "q": "She ___ a teacher.",
+      "options": [
+        "is",
+        "are",
+        "am"
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "a1",
+      "type": "choose",
+      "q": "I have two ___.",
+      "options": [
+        "sisters",
+        "sister",
+        "sister's"
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "a1",
+      "type": "listen",
+      "audio": "It's cold today.",
+      "q": "Duyduğun cümle ne demek?",
+      "options": [
+        "Bugün hava soğuk.",
+        "Bugün hava sıcak.",
+        "Dün hava soğuktu."
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "a2",
+      "type": "choose",
+      "q": "I ___ to the park yesterday.",
+      "options": [
+        "went",
+        "go",
+        "goes"
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "a2",
+      "type": "choose",
+      "q": "There ___ any milk in the fridge.",
+      "options": [
+        "isn't",
+        "aren't",
+        "not"
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "a2",
+      "type": "choose",
+      "q": "She is ___ than her brother.",
+      "options": [
+        "taller",
+        "tallest",
+        "more tall"
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "a2",
+      "type": "listen",
+      "audio": "Could you help me, please?",
+      "q": "Duyduğun cümle ne demek?",
+      "options": [
+        "Bana yardım edebilir misin lütfen?",
+        "Sana yardım edeyim mi?",
+        "Yardıma ihtiyacın var mı?"
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "b1",
+      "type": "choose",
+      "q": "I have lived here ___ 2015.",
+      "options": [
+        "since",
+        "for",
+        "from"
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "b1",
+      "type": "choose",
+      "q": "If it rains tomorrow, we ___ at home.",
+      "options": [
+        "will stay",
+        "stayed",
+        "would stayed"
+      ],
+      "answer": 0
+    },
+    {
+      "lvl": "b1",
+      "type": "choose",
+      "q": "He asked me where I ___.",
+      "options": [
+        "lived",
+        "live",
+        "do live"
+      ],
+      "answer": 0
+    }
+  ]
+}

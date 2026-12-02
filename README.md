@@ -26,12 +26,19 @@ Bundan sonra uçak modunda da çalışır.
 
 ## Güncelleme
 
-Yeni dosyaları aynı repoya yükle (üzerine yaz). Uygulama bir sonraki internetli açılışta kendini günceller.
+1. GitHub'da `konus` reposunu aç → **Add file** → **Upload files**.
+2. Yeni klasörün **içindekileri** sürükle bırak (aynı adlı dosyaların üzerine yazılır) → **Commit changes**.
+3. 1–2 dakika sonra iPhone'da uygulamayı internetliyken aç, tamamen kapat (yukarı kaydır) ve yeniden aç. Yeni sürüm ikinci açılışta gelir.
 
 ## İçerik
 
 | Dosya | Görevi |
 |---|---|
+| `exercises.js` | 7 alıştırma türü: resim seç, çeviri, resimden kelime, dinle-anla, cümle dizme, boşluk doldurma, sesli söyleme |
+| `progress.js` | Aralıklı tekrar (Leitner), XP, seri, rozetler |
+| `scenes.js` | Ünite sahneleri (kodla çizilmiş) |
+| `sfx.js` | Ses efektleri |
+| `audio.js` | Mikrofon, Whisper, seslendirme |
 | `core.js` | Normalizasyon, telaffuz puanı, diyalog motoru (Flutter sürümüyle aynı kurallar) |
 | `stt-worker.js` | Whisper tiny.en ile cihaz içi konuşma tanıma |
 | `app.js` | Ekranlar, mikrofon, seslendirme |

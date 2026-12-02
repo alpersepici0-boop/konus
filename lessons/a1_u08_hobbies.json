@@ -223,5 +223,58 @@
     "sticker": "🎸",
     "title": "All-rounder",
     "titleTr": "Çok yönlü"
-  }
+  },
+  "scene": "beach",
+  "vocab": [
+    {
+      "en": "swim",
+      "emoji": "🏊",
+      "tr": "yüzmek"
+    },
+    {
+      "en": "football",
+      "emoji": "⚽",
+      "tr": "futbol"
+    },
+    {
+      "en": "guitar",
+      "emoji": "🎸",
+      "tr": "gitar"
+    },
+    {
+      "en": "piano",
+      "emoji": "🎹",
+      "tr": "piyano"
+    },
+    {
+      "en": "read",
+      "emoji": "📖",
+      "tr": "okumak"
+    },
+    {
+      "en": "dance",
+      "emoji": "💃",
+      "tr": "dans etmek"
+    },
+    {
+      "en": "paint",
+      "emoji": "🎨",
+      "tr": "resim yapmak"
+    },
+    {
+      "en": "cook",
+      "emoji": "👩‍🍳",
+      "tr": "yemek yapmak"
+    },
+    {
+      "en": "game",
+      "emoji": "🎮",
+      "tr": "oyun"
+    },
+    {
+      "en": "music",
+      "emoji": "🎵",
+      "tr": "müzik"
+    }
+  ]
 }

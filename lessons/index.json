@@ -5,70 +5,80 @@
       "title": "Nice to meet you!",
       "titleTr": "Tanışma",
       "level": "A1",
-      "avatar": "🦊"
+      "avatar": "🦊",
+      "scene": "park"
     },
     {
       "id": "a1_u02_family",
       "title": "My family",
       "titleTr": "Ailem",
       "level": "A1",
-      "avatar": "🐻"
+      "avatar": "🐻",
+      "scene": "livingroom"
     },
     {
       "id": "a1_u03_routine",
       "title": "My day",
       "titleTr": "Günlük rutin",
       "level": "A1",
-      "avatar": "🦉"
+      "avatar": "🦉",
+      "scene": "bedroom"
     },
     {
       "id": "a1_u04_cafe",
       "title": "At the café",
       "titleTr": "Kafede",
       "level": "A1",
-      "avatar": "🐼"
+      "avatar": "🐼",
+      "scene": "cafe"
     },
     {
       "id": "a1_u05_shopping",
       "title": "Shopping for clothes",
       "titleTr": "Alışveriş",
       "level": "A1",
-      "avatar": "🐨"
+      "avatar": "🐨",
+      "scene": "shop"
     },
     {
       "id": "a1_u06_directions",
       "title": "Where is the museum?",
       "titleTr": "Yol tarifi",
       "level": "A1",
-      "avatar": "🐶"
+      "avatar": "🐶",
+      "scene": "street"
     },
     {
       "id": "a1_u07_weather",
       "title": "What's the weather like?",
       "titleTr": "Hava durumu",
       "level": "A1",
-      "avatar": "🐧"
+      "avatar": "🐧",
+      "scene": "snow"
     },
     {
       "id": "a1_u08_hobbies",
       "title": "Free time",
       "titleTr": "Hobiler",
       "level": "A1",
-      "avatar": "🐬"
+      "avatar": "🐬",
+      "scene": "beach"
     },
     {
       "id": "a1_u09_home",
       "title": "My home",
       "titleTr": "Evim",
       "level": "A1",
-      "avatar": "🐢"
+      "avatar": "🐢",
+      "scene": "house"
     },
     {
       "id": "a1_u10_weekend",
       "title": "Last weekend",
       "titleTr": "Geçen hafta sonu",
       "level": "A1",
-      "avatar": "🦊"
+      "avatar": "🦊",
+      "scene": "city"
     }
   ]
 }

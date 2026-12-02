@@ -221,5 +221,58 @@
     "sticker": "🏡",
     "title": "Home sweet home",
     "titleTr": "Yuvam yuvam"
-  }
+  },
+  "scene": "house",
+  "vocab": [
+    {
+      "en": "house",
+      "emoji": "🏠",
+      "tr": "ev"
+    },
+    {
+      "en": "flat",
+      "emoji": "🏢",
+      "tr": "daire"
+    },
+    {
+      "en": "kitchen",
+      "emoji": "🍽️",
+      "tr": "mutfak"
+    },
+    {
+      "en": "bathroom",
+      "emoji": "🛁",
+      "tr": "banyo"
+    },
+    {
+      "en": "garden",
+      "emoji": "🌻",
+      "tr": "bahçe"
+    },
+    {
+      "en": "window",
+      "emoji": "🪟",
+      "tr": "pencere"
+    },
+    {
+      "en": "door",
+      "emoji": "🚪",
+      "tr": "kapı"
+    },
+    {
+      "en": "sofa",
+      "emoji": "🛋️",
+      "tr": "kanepe"
+    },
+    {
+      "en": "chair",
+      "emoji": "🪑",
+      "tr": "sandalye"
+    },
+    {
+      "en": "lamp",
+      "emoji": "💡",
+      "tr": "lamba"
+    }
+  ]
 }

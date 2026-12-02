@@ -1,4 +1,9 @@
-import { score, DialogEngine, MistakeBook, isSlot, LEVELS } from './core.js';
+import { score, DialogEngine, isSlot, LEVELS } from './core.js';
+import { STT, Mic, TTS } from './audio.js';
+import { wordsSession, phrasesSession, reviewSession, placementSession, wordId, phraseId, shuffle } from './exercises.js';
+import * as P from './progress.js';
+import { sfx, setSfx } from './sfx.js';
+import { sceneSvg } from './scenes.js';
 
 const $app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -11,196 +16,95 @@ const store = {
 const settings = {
   kid: store.get('konus_kid', false),
   slow: store.get('konus_slow', false),
+  sfx: store.get('konus_sfx', true),
 };
+TTS.slow = settings.slow;
+setSfx(settings.sfx);
 document.body.classList.toggle('kid', settings.kid);
-
-// ================= Konuşma tanıma (Whisper, worker) =================
-const STT = {
-  worker: null, status: 'idle', percent: 0, error: '', files: {}, pending: new Map(), nextId: 1,
-  init() {
-    this.worker = new Worker('./stt-worker.js', { type: 'module' });
-    this.worker.onmessage = (e) => {
-      const m = e.data;
-      if (m.type === 'progress') {
-        this.files[m.file] = m;
-        const vals = Object.values(this.files);
-        const loaded = vals.reduce((a, f) => a + (f.loaded || 0), 0);
-        const total = vals.reduce((a, f) => a + (f.total || 0), 0);
-        this.percent = total ? Math.round((loaded / total) * 100) : 0;
-        this.status = 'loading';
-        refreshBanner();
-      } else if (m.type === 'ready') {
-        this.status = 'ready';
-        store.set('konus_model_ok', true);
-        refreshBanner();
-        refreshMic();
-      } else if (m.type === 'error') {
-        this.status = 'error';
-        this.error = m.message;
-        refreshBanner();
-      } else if (m.type === 'result') {
-        const p = this.pending.get(m.id);
-        if (p) { this.pending.delete(m.id); p(m); }
-      }
-    };
-    this.status = 'loading';
-    this.worker.postMessage({ type: 'load' });
-  },
-  transcribe(audio) {
-    return new Promise((resolve) => {
-      const id = this.nextId++;
-      this.pending.set(id, resolve);
-      this.worker.postMessage({ type: 'transcribe', id, audio }, [audio.buffer]);
-    });
-  },
-};
-
-// ================= Mikrofon =================
-// Her kayıtta açılır, bitince kapanır: iOS'ta mikrofon açıkken ses kulaklığa (ahize) yönlenir,
-// kapatınca karakterlerin sesi hoparlörden normal duyulur.
-const Mic = {
-  ctx: null, stream: null, src: null, proc: null, chunks: [], onLevel: null,
-  async start() {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!this.ctx) this.ctx = new AC();
-    if (this.ctx.state === 'suspended') await this.ctx.resume();
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-    });
-    this.src = this.ctx.createMediaStreamSource(this.stream);
-    this.proc = this.ctx.createScriptProcessor(4096, 1, 1);
-    this.chunks = [];
-    this.proc.onaudioprocess = (e) => {
-      const d = e.inputBuffer.getChannelData(0);
-      this.chunks.push(new Float32Array(d));
-      if (this.onLevel) {
-        let s = 0;
-        for (let i = 0; i < d.length; i += 16) s += d[i] * d[i];
-        this.onLevel(Math.sqrt(s / (d.length / 16)));
-      }
-    };
-    this.src.connect(this.proc);
-    this.proc.connect(this.ctx.destination);
-  },
-  async stop() {
-    try { this.src?.disconnect(); this.proc?.disconnect(); } catch { /* yok say */ }
-    this.stream?.getTracks().forEach((t) => t.stop());
-    this.stream = null;
-    const len = this.chunks.reduce((a, c) => a + c.length, 0);
-    const sr = this.ctx.sampleRate;
-    if (len < sr * 0.25) return null; // çok kısa
-    const all = new Float32Array(len);
-    let o = 0;
-    for (const c of this.chunks) { all.set(c, o); o += c.length; }
-    // Sessizlik kontrolü: Whisper sessizlikte uydurma kelime üretebilir.
-    let peak = 0;
-    for (let i = 0; i < all.length; i += 8) peak = Math.max(peak, Math.abs(all[i]));
-    if (peak < 0.015) return null;
-    // 16 kHz'e dönüştür
-    const outLen = Math.ceil((len * 16000) / sr);
-    const off = new OfflineAudioContext(1, outLen, 16000);
-    const buf = off.createBuffer(1, len, sr);
-    buf.copyToChannel(all, 0);
-    const node = off.createBufferSource();
-    node.buffer = buf;
-    node.connect(off.destination);
-    node.start();
-    const rendered = await off.startRendering();
-    this.ctx.suspend().catch(() => {});
-    return new Float32Array(rendered.getChannelData(0));
-  },
-};
-
-// ================= Seslendirme =================
-const TTS = {
-  voices: [],
-  init() {
-    const load = () => { this.voices = speechSynthesis.getVoices(); };
-    load();
-    speechSynthesis.onvoiceschanged = load;
-  },
-  pick(lang) {
-    const exact = this.voices.filter((v) => v.lang.replace('_', '-') === lang);
-    const pool = exact.length ? exact : this.voices.filter((v) => v.lang.startsWith('en'));
-    const fav = ['Samantha', 'Daniel', 'Karen', 'Moira', 'Serena', 'Arthur', 'Ava', 'Allison', 'Google'];
-    return pool.find((v) => fav.some((f) => v.name.includes(f)) && /enhanced|premium/i.test(v.name))
-      || pool.find((v) => fav.some((f) => v.name.includes(f)))
-      || pool.find((v) => v.localService) || pool[0] || null;
-  },
-  say(text, voice = {}) {
-    return new Promise((resolve) => {
-      if (!('speechSynthesis' in window)) return resolve();
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = voice.locale || 'en-US';
-      const v = this.pick(u.lang);
-      if (v) u.voice = v;
-      u.pitch = voice.pitch ?? 1;
-      u.rate = ((voice.rate ?? 0.45) / 0.45) * 0.92 * (settings.slow ? 0.7 : 1);
-      let done = false;
-      const finish = () => { if (!done) { done = true; resolve(); } };
-      u.onend = finish; u.onerror = finish;
-      // iOS bazen onend göndermez: metin uzunluğuna göre güvenlik süresi.
-      setTimeout(finish, 1500 + text.length * (settings.slow ? 130 : 90));
-      speechSynthesis.speak(u);
-    });
-  },
-  unlock() {
-    if (this.unlocked || !('speechSynthesis' in window)) return;
-    this.unlocked = true;
-    const u = new SpeechSynthesisUtterance(' ');
-    u.volume = 0;
-    speechSynthesis.speak(u);
-  },
-};
-document.addEventListener('pointerdown', () => TTS.unlock(), { once: true, capture: true });
 
 // ================= Veri =================
 let UNITS = [];
-const lessonCache = {};
-async function loadLesson(id) {
-  if (!lessonCache[id]) lessonCache[id] = await (await fetch(`lessons/${id}.json`)).json();
-  return lessonCache[id];
+const LESSONS = {};
+let ALL_WORDS = [], ALL_PHRASES = [], WORDS_BY_ID = {}, PHRASES_BY_ID = {}, UNIT_OF = {};
+let PLACEMENT = null;
+
+async function loadAll() {
+  UNITS = (await (await fetch('lessons/index.json')).json()).units;
+  await Promise.all(UNITS.map(async (u) => { LESSONS[u.id] = await (await fetch(`lessons/${u.id}.json`)).json(); }));
+  for (const u of UNITS) {
+    const L = LESSONS[u.id];
+    for (const w of L.vocab) { ALL_WORDS.push(w); WORDS_BY_ID[wordId(w)] = w; UNIT_OF[wordId(w)] = u.id; }
+    for (const p of L.phrases) { ALL_PHRASES.push(p); PHRASES_BY_ID[phraseId(p)] = p; UNIT_OF[phraseId(p)] = u.id; }
+  }
 }
-const progress = () => store.get('konus_progress', {});
+const unitIds = () => UNITS.map((u) => u.id);
+const NODE_INFO = {
+  words: { icon: '📖', name: 'Kelimeler' },
+  phrases: { icon: '🧩', name: 'Cümleler' },
+  talk: { icon: '💬', name: 'Sohbet' },
+};
+
+/** Sıralı kilit: bir önceki adım bitmeden sonraki açılmaz. Seviye sınavı üniteleri açabilir. */
+function isUnlocked(ui, node) {
+  const pl = P.state().placement;
+  if (pl && ui < (pl.unlockUnits ?? 0)) return true;
+  const order = [];
+  UNITS.forEach((u) => P.NODES.forEach((n) => order.push([u.id, n])));
+  const k = ui * 3 + P.NODES.indexOf(node);
+  if (k === 0) return true;
+  const [pu, pn] = order[k - 1];
+  return P.nodeDone(pu, pn);
+}
 
 // ================= Ortak parçalar =================
-function header(title, { back = false, slow = false } = {}) {
-  return `<header>
-    ${back ? '<button class="back" data-act="home" aria-label="Geri">‹</button>' : ''}
-    ${back ? `<h2>${title}</h2>` : `<h1>${title}</h1>`}
-    ${slow ? `<div class="toggle">Yavaş <button class="switch ${settings.slow ? 'on' : ''}" data-act="slow" aria-label="Yavaş konuşma"></button></div>` : ''}
-    ${!back ? `<div class="toggle">${settings.kid ? 'Çocuk' : 'Yetişkin'} <button class="switch ${settings.kid ? 'on' : ''}" data-act="kid" aria-label="Çocuk modu"></button></div>` : ''}
+function topbar({ back = false, title = '' } = {}) {
+  if (back) {
+    return `<header class="bar"><button class="icon" data-act="home" aria-label="Kapat">✕</button>
+      <div class="bar-title">${title}</div><span class="w40"></span></header>`;
+  }
+  return `<header class="bar">
+    <div class="chip" title="Günlük seri">🔥 <b>${P.streak()}</b></div>
+    <div class="chip" title="Toplam XP">⚡ <b>${P.state().xp}</b></div>
+    <div class="chip lvl" title="Seviye">Lv <b>${P.level()}</b></div>
+    <span class="grow"></span>
+    <div class="toggle">${settings.kid ? 'Çocuk' : 'Yetişkin'} <button class="switch ${settings.kid ? 'on' : ''}" data-act="kid" aria-label="Çocuk modu"></button></div>
   </header>`;
+}
+
+function tabbar(active) {
+  const due = P.dueIds().length;
+  const tab = (id, icon, label, badge = '') =>
+    `<button class="tab ${active === id ? 'on' : ''}" data-act="${id}"><span>${icon}</span>${label}${badge}</button>`;
+  return `<nav class="tabs">${tab('home', '🗺️', 'Harita')}${tab('review', '🔁', 'Tekrar', due ? `<i class="dot">${due}</i>` : '')}${tab('stats', '📊', 'Gelişim')}</nav>`;
 }
 
 function bannerHtml() {
   if (STT.status === 'ready') return '';
   if (STT.status === 'error') {
-    return `<div class="banner err">Konuşma motoru yüklenemedi. İlk açılışta internet gerekiyor; bağlantını kontrol edip sayfayı yenile.<br><small>${esc(STT.error)}</small></div>`;
+    return `<div class="banner err">Konuşma motoru yüklenemedi. İlk açılışta internet gerekiyor; bağlantını kontrol edip uygulamayı yeniden aç.<br><small>${esc(STT.error)}</small></div>`;
   }
   const first = !store.get('konus_model_ok', false);
   return `<div class="banner">${first ? 'Konuşma motoru indiriliyor (yalnızca ilk sefer, ~45 MB). Sonra internetsiz çalışır.' : 'Konuşma motoru hazırlanıyor…'}
-    <div class="bar"><i style="width:${first ? STT.percent : 100}%"></i></div></div>`;
-}
-function refreshBanner() {
-  const el = document.getElementById('banner');
-  if (el) el.innerHTML = bannerHtml();
+    <div class="bar-p"><i style="width:${first ? STT.percent : 100}%"></i></div></div>`;
 }
 
-function micHtml() {
+function micHtml(hint = 'Dokun, konuş, tekrar dokun') {
+  const ready = STT.status === 'ready';
   return `<div class="dock">
-    <div class="mic-hint" id="mic-hint">${STT.status === 'ready' ? 'Dokun, konuş, tekrar dokun' : 'Konuşma motoru bekleniyor…'}</div>
-    <button class="mic" id="mic" data-act="mic" ${STT.status === 'ready' ? '' : 'disabled'} aria-label="Mikrofon">🎤</button>
+    <div class="mic-hint" id="mic-hint">${ready ? hint : 'Konuşma motoru bekleniyor…'}</div>
+    <button class="mic" id="mic" data-act="mic" ${ready ? '' : 'disabled'} aria-label="Mikrofon">🎤</button>
   </div>`;
 }
-function refreshMic() {
+
+STT.onChange = () => {
+  const el = document.getElementById('banner');
+  if (el) el.innerHTML = bannerHtml();
   const b = document.getElementById('mic');
   if (b && STT.status === 'ready' && !recording) {
     b.disabled = false;
     document.getElementById('mic-hint').textContent = 'Dokun, konuş, tekrar dokun';
   }
-}
+};
 
 function wordsHtml(r) {
   const parts = r.words.filter((w) => w.expected !== null).map((w) => {
@@ -210,9 +114,26 @@ function wordsHtml(r) {
   return `<div class="words">${parts.join(' ')}</div>`;
 }
 
+function ring(frac, size = 54, inner = '') {
+  const r = (size - 8) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
+  return `<div class="ring" style="width:${size}px;height:${size}px">
+    <svg viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-bg"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-fg" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - f)}"/></svg>
+    <span>${inner}</span></div>`;
+}
+
+function toast(html) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = html;
+  document.body.appendChild(t);
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 2600);
+}
+
 // ================= Mikrofon akışı =================
 let recording = false;
-let onHeard = null; // aktif ekranın sonuç işleyicisi
+let onHeard = null;
 
 async function toggleMic() {
   const btn = document.getElementById('mic');
@@ -253,146 +174,308 @@ async function toggleMic() {
 // ================= Ekranlar =================
 const screens = {};
 
-screens.home = async () => {
+// ---------- Harita ----------
+screens.home = () => {
   onHeard = null;
-  if (!UNITS.length) UNITS = (await (await fetch('lessons/index.json')).json()).units;
-  const prog = progress();
-  const mistakes = MistakeBook.top(5);
+  const st = P.state();
+  const goal = st.goal;
+  const tx = P.todayXP();
+  const due = P.dueIds().length;
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  $app.innerHTML = `${header('Konuş')}
-  <main>
+  let firstOpen = null;
+  const units = UNITS.map((u, ui) => {
+    const L = LESSONS[u.id];
+    const nodes = P.NODES.map((n, ni) => {
+      const done = P.nodeDone(u.id, n);
+      const open = isUnlocked(ui, n);
+      const isNext = open && !done && !firstOpen;
+      if (isNext) firstOpen = `${u.id}:${n}`;
+      const off = [0, 1, 0][ni] ? 'mid' : ni === 0 ? 'left' : 'right';
+      return `<div class="node-wrap ${off}">
+        <button class="node ${done ? 'done' : ''} ${open ? '' : 'locked'} ${isNext ? 'next' : ''}" data-act="node" data-u="${u.id}" data-n="${n}" ${open ? '' : 'aria-disabled="true"'}>
+          <span>${open ? (done ? '✓' : NODE_INFO[n].icon) : '🔒'}</span></button>
+        <div class="node-label">${NODE_INFO[n].name}${n === 'talk' && done ? ` <small>${'⭐'.repeat(starsFor(st.nodes[u.id].talk))}</small>` : ''}</div>
+        ${isNext ? '<div class="start-pop">BAŞLA</div>' : ''}
+      </div>`;
+    }).join('');
+    return `<section class="unit ${P.unitDone(u.id) ? 'complete' : ''}">
+      <div class="unit-head scene-${L.scene}">
+        <div class="unit-scene">${sceneSvg(L.scene)}</div>
+        <div class="unit-text"><small>A1 · Ünite ${ui + 1}</small><b>${esc(u.titleTr)}</b><span>${esc(u.title)}</span></div>
+        <div class="unit-av">${u.avatar}</div>
+      </div>
+      <div class="path">${nodes}</div>
+    </section>`;
+  }).join('');
+
+  $app.innerHTML = `${topbar()}
+  <main class="scroll">
     <div id="banner">${bannerHtml()}</div>
-    ${!standalone && /iPhone|iPad/.test(navigator.userAgent) ? '<div class="banner">İpucu: Paylaş düğmesine (□↑) dokunup <b>Ana Ekrana Ekle</b> de; Konuş normal bir uygulama gibi açılsın.</div>' : ''}
-    <div class="section">A1 · Başlangıç</div>
-    ${UNITS.map((u, i) => {
-      const best = prog[u.id];
-      const stars = best == null ? '' : '⭐'.repeat(best >= 85 ? 3 : best >= 65 ? 2 : 1);
-      return `<button class="card" data-act="lesson" data-id="${u.id}">
-        <span class="emoji">${u.avatar}</span>
-        <span class="grow"><div class="t">Ünite ${i + 1} · ${esc(u.titleTr)}</div><div class="s">${esc(u.title)}</div></span>
-        <span class="stars">${stars}</span></button>`;
-    }).join('')}
-    <div class="section">Araçlar</div>
-    <div class="card"><span class="emoji">📒</span><span class="grow"><div class="t">Hata defterim</div>
-      <div class="s">${mistakes.length ? mistakes.map((m) => `${esc(m.word)} (${m.count})`).join(', ') : 'Henüz hata yok'}</div></span></div>
-    <button class="card" data-act="test"><span class="emoji">⏱️</span><span class="grow"><div class="t">Motor testi</div>
-      <div class="s">Konuşma tanıma hızı ve puan doğruluğu</div></span></button>
-  </main>`;
+    ${!standalone && /iPhone|iPad/.test(navigator.userAgent) ? '<div class="banner">İpucu: ••• › Paylaş › <b>Ana Ekrana Ekle</b>; Konuş normal bir uygulama gibi açılsın.</div>' : ''}
+    <div class="today">
+      ${ring(tx / goal, 64, `<b>${Math.min(tx, goal)}</b><small>/${goal}</small>`)}
+      <div class="grow"><b>Günlük hedef</b><div class="note">${tx >= goal ? 'Bugünkü hedefi tamamladın! 🎉' : `Hedefe ${goal - tx} XP kaldı`}</div></div>
+      ${due ? `<button class="pill" data-act="review">🔁 Tekrar · ${due}</button>` : ''}
+    </div>
+    ${!st.placement ? `<button class="card placement" data-act="placement"><span class="emoji">🎯</span><span class="grow"><b>Seviyeni öğren</b><div class="note">3 dakikalık sınav: bildiğin üniteleri atla</div></span><span>›</span></button>` : ''}
+    ${units}
+    <div class="note center">A2 üniteleri yakında</div>
+  </main>
+  ${tabbar('home')}`;
+  const next = document.querySelector('.node.next');
+  if (next && !screens.home.scrolled) { screens.home.scrolled = true; next.scrollIntoView({ block: 'center' }); }
+};
+const starsFor = (s) => (s >= 85 ? 3 : s >= 65 ? 2 : 1);
+
+// ---------- Ders oturumu (alıştırmalar) ----------
+let R = null;
+
+function startSession(kind, items, meta = {}) {
+  if (!items.length) { toast('Çalışılacak bir şey bulunamadı'); return go('home'); }
+  R = { kind, items, i: 0, total: 0, correct: 0, xp: 0, mistakes: [], retried: new Set(), meta, answered: false, t0: Date.now(), levels: {} };
+  renderExercise();
+}
+
+screens.node = (unitId, node) => {
+  const L = LESSONS[unitId];
+  if (node === 'words') startSession('words', wordsSession(L, ALL_WORDS), { unitId, node, title: `${L.titleTr} · Kelimeler` });
+  else if (node === 'phrases') startSession('phrases', phrasesSession(L, ALL_PHRASES), { unitId, node, title: `${L.titleTr} · Cümleler` });
+  else startTalk(unitId);
 };
 
-// ---------- Ünite ----------
-let L = null; // aktif ünite durumu
-
-screens.lesson = async (id) => {
-  const lesson = await loadLesson(id);
-  L = { lesson, step: 'learn', i: 0, result: null, engine: null, chat: [] };
-  renderLearn();
+screens.review = () => {
+  let ids = P.dueIds();
+  let mode = 'due';
+  if (!ids.length) { ids = P.weakIds(12).map((x) => x.id); mode = 'weak'; }
+  if (!ids.length) {
+    onHeard = null;
+    $app.innerHTML = `${topbar()}<main class="center-col">
+      <div class="big-emoji">🌤️</div><h2>Tekrar edilecek bir şey yok</h2>
+      <p class="note">Yeni kelime ve cümle öğrendikçe, unutmaya başlayacağın zamanda burada karşına çıkarlar.</p>
+      <button class="primary" data-act="home">Haritaya dön</button></main>${tabbar('review')}`;
+    return;
+  }
+  const items = reviewSession(shuffle(ids), WORDS_BY_ID, PHRASES_BY_ID, ALL_WORDS, ALL_PHRASES, (id) => LESSONS[UNIT_OF[id]].vocab);
+  startSession('review', items, { title: mode === 'due' ? 'Günlük tekrar' : 'Zayıf noktalar' });
 };
 
-function renderLearn() {
-  const { lesson, i, result } = L;
-  const p = lesson.phrases[i];
-  const last = i === lesson.phrases.length - 1;
-  onHeard = (text) => {
-    const r = score(p.en, text, lesson.level.toLowerCase());
-    r.mistakes.forEach((w) => MistakeBook.add(w, p.en));
-    L.result = { ...r, heard: text };
-    renderLearn();
-  };
-  $app.innerHTML = `${header(`${esc(lesson.titleTr)} · Öğren`, { back: true, slow: true })}
-  <main>
-    <div class="progress"><i style="width:${((i + 1) / lesson.phrases.length) * 100}%"></i></div>
-    <div class="phrase">${esc(p.en)}</div>
-    <div class="tr">${esc(p.tr)}</div>
-    <button class="listen" data-act="say" data-text="${esc(p.en)}">🔊 Dinle</button>
-    ${result ? `<div class="result">${wordsHtml(result)}<div class="heard">Duyulan: “${esc(result.heard)}”</div>
-      <div class="score">${result.passed ? '✅' : '🔁'} Puan: ${result.score}</div></div>` : ''}
-    <div class="spacer"></div>
-    ${micHtml()}
-    <button class="primary" data-act="next">${last ? `${esc(Object.values(lesson.characters)[0].name)} ile konuş →` : result?.passed ? 'Sonraki →' : 'Geç →'}</button>
-  </main>`;
+screens.placement = async () => {
+  PLACEMENT ??= (await (await fetch('lessons/placement.json')).json()).questions;
+  startSession('placement', placementSession(PLACEMENT), { title: 'Seviye sınavı' });
+};
+
+function sessionLevel() {
+  const u = R.meta.unitId;
+  return (u ? LESSONS[u].level : 'A1').toLowerCase();
 }
 
-function nextPhrase() {
-  if (L.i < L.lesson.phrases.length - 1) {
-    L.i++; L.result = null; renderLearn();
-    TTS.say(L.lesson.phrases[L.i].en);
-  } else {
-    startTalk();
-  }
-}
-
-function startTalk() {
-  L.step = 'talk';
-  L.engine = new DialogEngine(L.lesson);
-  L.chat = [];
-  onHeard = handleTalk;
-  renderTalk();
-  botSpeaks();
-}
-
-function renderTalk() {
-  const { lesson, chat } = L;
-  $app.innerHTML = `${header(`${esc(lesson.titleTr)} · Konuş`, { back: true, slow: true })}
-  <main>
-    <div class="chat" id="chat">${chat.map((m) => `<div class="msg ${m.kind}">
-      ${m.kind !== 'me' ? `<span class="av">${m.av}</span>` : ''}
-      <div class="bubble">${esc(m.text)}${m.sub ? `<small>${esc(m.sub)}</small>` : ''}</div></div>`).join('')}</div>
-    ${micHtml()}
-  </main>`;
-  const c = document.getElementById('chat');
-  c.scrollTop = c.scrollHeight;
-}
-
-async function botSpeaks() {
-  const e = L.engine;
-  const ch = L.lesson.characters[e.node.speaker];
-  L.chat.push({ kind: 'bot', av: ch.avatar, text: e.botLine, sub: e.fill(e.node.tr) });
-  renderTalk();
-  await TTS.say(e.botLine, ch.voice);
-  if (e.finished) finishLesson();
-}
-
-async function handleTalk(text) {
-  const e = L.engine;
-  L.chat.push({ kind: 'me', text: text || '…' });
-  const out = e.hear(text);
-  if (out.advanced) {
-    out.score.mistakes.forEach((w) => MistakeBook.add(w, out.example));
-    if (out.gaveUp) L.chat.push({ kind: 'tip', av: '💡', text: `Şöyle diyebilirsin: ${out.closest.hint}`, sub: out.closest.hintTr });
-    await botSpeaks();
-  } else {
-    // Konuşma sırasında düzeltme yok, sadece ipucu.
-    L.chat.push({ kind: 'tip', av: '💡', text: `İpucu: ${out.closest.hint}`, sub: out.closest.hintTr });
-    renderTalk();
-  }
-}
-
-function finishLesson() {
-  const e = L.engine;
-  const avg = e.averageScore;
-  const prog = progress();
-  prog[L.lesson.id] = Math.max(prog[L.lesson.id] ?? 0, avg);
-  store.set('konus_progress', prog);
-  const stars = avg >= 85 ? 3 : avg >= 65 ? 2 : 1;
-  const mistakes = e.topMistakes();
-  const r = L.lesson.reward;
+function renderExercise() {
+  const ex = R.items[R.i];
+  R.answered = false;
+  R.selected = null;
   onHeard = null;
-  setTimeout(() => {
-    $app.innerHTML = `<main class="reward">
-      <canvas class="confetti" id="confetti"></canvas>
-      <div class="sticker">${r.sticker}</div>
-      <h2>${esc(r.titleTr)}</h2>
-      <div class="tr">${esc(r.title)}</div>
-      <div class="big-stars">${'⭐'.repeat(stars)}</div>
-      <div>Ortalama puan: <b>${avg}</b></div>
-      ${mistakes.length ? `<div class="work"><b>Üzerinde çalışalım</b>
-        ${mistakes.map((w) => `<button data-act="say" data-text="${esc(w)}">🔊 ${esc(w)}</button>`).join('')}</div>` : ''}
+  const pct = (R.i / R.items.length) * 100;
+  let body = '';
+  const audioBtn = (t) => `<button class="sound" data-act="say" data-text="${esc(t)}" aria-label="Dinle">🔊</button>`;
+
+  if (ex.type === 'intro') {
+    const w = ex.word;
+    P.introduce(ex.id);
+    body = `<div class="label">Yeni kelime</div>
+      <div class="flash"><div class="flash-emoji">${w.emoji}</div><div class="flash-en">${esc(w.en)} ${audioBtn(w.en)}</div><div class="flash-tr">${esc(w.tr)}</div></div>
+      <div class="spacer"></div><button class="primary" data-act="next-ex">Anladım</button>`;
+    setTimeout(() => TTS.say(w.en), 250);
+  } else if (ex.type === 'choice') {
+    body = `<div class="label">${esc(ex.prompt)}</div>
+      <div class="q ${ex.bigEmoji ? 'q-emoji' : ''}">${esc(ex.big)} ${ex.audio && !ex.bigEmoji ? audioBtn(ex.audio) : ''}</div>
+      ${ex.audio && ex.bigEmoji ? `<button class="sound big" data-act="say" data-text="${esc(ex.audio)}">🔊</button>` : ''}
+      ${ex.sub ? `<div class="sub">${esc(ex.sub)}</div>` : ''}
+      <div class="opts">${ex.options.map((o, i) => `<button class="opt" data-act="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+      <div class="spacer"></div>`;
+    if (ex.audio) setTimeout(() => TTS.say(ex.audio), 300);
+  } else if (ex.type === 'pickPicture') {
+    body = `<div class="label">${esc(ex.prompt)}</div>
+      <button class="sound big" data-act="say" data-text="${esc(ex.audio)}">🔊</button>
+      <div class="grid">${ex.options.map((o, i) => `<button class="pic" data-act="opt" data-i="${i}">${o}</button>`).join('')}</div>
+      <div class="spacer"></div>`;
+    setTimeout(() => TTS.say(ex.audio), 300);
+  } else if (ex.type === 'order') {
+    R.picked = [];
+    body = `<div class="label">${esc(ex.prompt)}</div>
+      <div class="sub big-sub">${esc(ex.sub)}</div>
+      <div class="answer-line" id="answer-line"></div>
+      <div class="tiles" id="tiles">${ex.tiles.map((t, i) => `<button class="tile" data-act="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div>
       <div class="spacer"></div>
-      <button class="primary" data-act="home">Devam</button>
-    </main>`;
-    confetti(document.getElementById('confetti'));
-  }, 600);
+      <button class="primary" data-act="check-order" id="check" disabled>Kontrol et</button>`;
+  } else if (ex.type === 'speak') {
+    R.tries = 0;
+    body = `<div class="label">${esc(ex.prompt)}</div>
+      <div class="q">${esc(ex.text)} ${audioBtn(ex.text)}</div>
+      <div class="sub">${esc(ex.sub)}</div>
+      <div id="speak-result"></div>
+      <div class="spacer"></div>
+      ${micHtml()}
+      <button class="secondary" data-act="skip-speak">Şu an konuşamıyorum</button>`;
+    onHeard = (text) => handleSpeak(text);
+    setTimeout(() => TTS.say(ex.text), 300);
+  }
+
+  $app.innerHTML = `${topbar({ back: true, title: esc(R.meta.title) })}
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <main class="ex">${body}</main>
+    <div class="sheet" id="sheet"></div>`;
+}
+
+function answer(ok, revealHtml = '', sayText = '') {
+  const ex = R.items[R.i];
+  if (R.answered) return;
+  R.answered = true;
+  const firstTry = !R.retried.has(R.i);
+  if (R.kind === 'placement') {
+    R.levels[ex.lvl] = R.levels[ex.lvl] ?? { ok: 0, n: 0 };
+    R.levels[ex.lvl].n++;
+    if (ok) R.levels[ex.lvl].ok++;
+    return setTimeout(nextExercise, 650);
+  }
+  if (ex.id) P.review(ex.id, ok);
+  R.total++;
+  if (ok) { R.correct++; if (firstTry) R.xp += 10; sfx.correct(); } else {
+    sfx.wrong();
+    const word = WORDS_BY_ID[ex.id]?.en ?? PHRASES_BY_ID[ex.id]?.en;
+    if (word) R.mistakes.push(word);
+    // Yanlış yapılan alıştırma sonda bir kez daha gelir.
+    if (!R.retried.has(R.i)) { R.retried.add(R.items.length); R.items.push({ ...ex }); }
+  }
+  const sheet = document.getElementById('sheet');
+  const praise = ['Harika!', 'Doğru!', 'Süper!', 'Aynen böyle!', 'Mükemmel!'];
+  sheet.className = `sheet show ${ok ? 'ok' : 'bad'}`;
+  sheet.innerHTML = `<div class="sheet-msg">${ok ? `✅ ${praise[Math.floor(Math.random() * praise.length)]}` : '❌ Doğru cevap:'}</div>
+    ${revealHtml ? `<div class="sheet-reveal">${revealHtml}</div>` : ''}
+    <button class="primary" data-act="next-ex">Devam</button>`;
+  if (sayText) TTS.say(sayText);
+}
+
+function nextExercise() {
+  speechSynthesis.cancel();
+  R.i++;
+  if (R.i >= R.items.length) return finishSession();
+  renderExercise();
+}
+
+function handleOption(i) {
+  const ex = R.items[R.i];
+  if (R.answered) return;
+  const ok = i === ex.answer;
+  document.querySelectorAll('[data-act="opt"]').forEach((b, k) => {
+    if (k === ex.answer) b.classList.add('right');
+    else if (k === i) b.classList.add('wrong');
+    b.disabled = true;
+  });
+  const correctText = ex.type === 'pickPicture' ? `${ex.options[ex.answer]} ${ex.reveal}` : ex.options[ex.answer];
+  const say = ex.reveal && ex.type !== 'pickPicture' ? (ex.audioAfter ?? ex.reveal) : ex.sayOption ? ex.options[ex.answer] : ex.type === 'pickPicture' ? ex.reveal : '';
+  const extra = ex.reveal && ex.type === 'choice' ? `<div class="note">${esc(ex.reveal)}</div>` : '';
+  answer(ok, ok ? extra : `${esc(correctText)}${extra}`, R.kind === 'placement' ? '' : say);
+}
+
+function handleTile(i) {
+  const ex = R.items[R.i];
+  if (R.answered) return;
+  const tile = document.querySelector(`.tile[data-i="${i}"]`);
+  if (tile.classList.contains('used')) return;
+  tile.classList.add('used');
+  R.picked.push(i);
+  sfx.tap();
+  drawAnswerLine(ex);
+}
+
+function drawAnswerLine(ex) {
+  document.getElementById('answer-line').innerHTML = R.picked.map((i, k) =>
+    `<button class="tile in" data-act="untile" data-k="${k}">${esc(ex.tiles[i])}</button>`).join('');
+  document.getElementById('check').disabled = R.picked.length !== ex.tiles.length;
+}
+
+function handleUntile(k) {
+  if (R.answered) return;
+  const ex = R.items[R.i];
+  const i = R.picked.splice(k, 1)[0];
+  document.querySelector(`.tile[data-i="${i}"]`).classList.remove('used');
+  drawAnswerLine(ex);
+}
+
+function checkOrder() {
+  const ex = R.items[R.i];
+  const built = R.picked.map((i) => ex.tiles[i].toLowerCase()).join(' ');
+  const ok = built === ex.answerWords.join(' ').toLowerCase();
+  answer(ok, ok ? '' : esc(ex.answerWords.join(' ')), ex.audio);
+}
+
+function handleSpeak(text) {
+  const ex = R.items[R.i];
+  if (R.answered) return;
+  const r = score(ex.text, text, sessionLevel());
+  R.tries++;
+  document.getElementById('speak-result').innerHTML = `<div class="result">${wordsHtml(r)}
+    <div class="heard">Duyulan: “${esc(text)}”</div><div class="score">${r.passed ? '✅' : '🔁'} Puan: ${r.score}</div></div>`;
+  if (r.passed) {
+    P.countSpoken();
+    if (r.score === 100) R.xp += 5;
+    answer(true, `Puan: ${r.score}`);
+  } else if (R.tries >= 2) {
+    answer(false, esc(ex.text), ex.text);
+  } else {
+    sfx.wrong();
+    document.getElementById('mic-hint').textContent = 'Bir kez daha dene: önce 🔊 ile dinle';
+  }
+}
+
+function finishSession() {
+  onHeard = null;
+  const acc = R.total ? Math.round((R.correct / R.total) * 100) : 100;
+  if (R.kind === 'placement') return finishPlacement();
+  let bonus = 20;
+  if (R.kind === 'review') P.countReview();
+  if (R.meta.unitId) P.completeNode(R.meta.unitId, R.meta.node, acc);
+  P.addXP(R.xp + bonus);
+  const badges = P.checkBadges(unitIds());
+  const uniq = [...new Set(R.mistakes)].slice(0, 4);
+  showDone({
+    icon: R.kind === 'review' ? '🔁' : NODE_INFO[R.meta.node]?.icon ?? '🎉',
+    title: R.kind === 'review' ? 'Tekrar tamam!' : 'Ders tamam!',
+    stats: [['⚡', `+${R.xp + bonus} XP`], ['🎯', `%${acc} doğru`], ['⏱️', `${Math.max(1, Math.round((Date.now() - R.t0) / 60000))} dk`]],
+    mistakes: uniq, badges,
+  });
+}
+
+function finishPlacement() {
+  const lv = R.levels;
+  const a1 = lv.a1?.ok ?? 0, a2 = lv.a2?.ok ?? 0, b1 = lv.b1?.ok ?? 0;
+  let level = 'A1', unlock = 0, msg = 'Baştan başlamak en doğrusu. Ünite 1 seni bekliyor!';
+  if (a1 >= 4) { unlock = 5; msg = 'Temelin iyi: ilk 5 ünite açıldı, istediğinden başla.'; }
+  if (a1 >= 4 && a2 >= 3) { level = 'A2'; unlock = 10; msg = 'A1 ünitelerinin hepsi açıldı. A2 üniteleri yakında geliyor.'; }
+  if (a1 >= 4 && a2 >= 3 && b1 >= 2) { level = 'B1'; unlock = 10; msg = 'Seviyen B1 civarı. Şimdilik A1 sohbetleriyle akıcılık çalışabilirsin; üst seviyeler yolda.'; }
+  P.setPlacement({ level, unlockUnits: unlock, date: P.today(), a1, a2, b1 });
+  P.addXP(20);
+  sfx.done();
+  $app.innerHTML = `<main class="center-col done">
+    <div class="big-emoji pop">🎯</div><h2>Seviyen: ${level}</h2>
+    <div class="note">A1: ${a1}/5 · A2: ${a2}/4 · B1: ${b1}/3</div>
+    <p>${msg}</p><div class="spacer"></div><button class="primary" data-act="home">Haritaya git</button></main>`;
+}
+
+function showDone({ icon, title, stats, mistakes = [], badges = [], sticker = '' }) {
+  sfx.done();
+  $app.innerHTML = `<main class="center-col done">
+    <canvas class="confetti" id="confetti"></canvas>
+    <div class="big-emoji pop">${sticker || icon}</div>
+    <h2>${title}</h2>
+    <div class="stat-row">${stats.map(([i, t]) => `<div class="stat"><span>${i}</span><b>${t}</b></div>`).join('')}</div>
+    ${badges.map((b) => `<div class="badge-won"><span>${b.icon}</span><div><b>Yeni rozet: ${esc(b.name)}</b><div class="note">${esc(b.desc)}</div></div></div>`).join('')}
+    ${mistakes.length ? `<div class="work"><b>Üzerinde çalışalım</b>${mistakes.map((w) => `<button data-act="say" data-text="${esc(w)}">🔊 ${esc(w)}</button>`).join('')}</div>` : ''}
+    <div class="spacer"></div>
+    <button class="primary" data-act="home">Devam</button>
+  </main>`;
+  confetti(document.getElementById('confetti'));
+  if (badges.length) setTimeout(() => sfx.badge(), 700);
 }
 
 function confetti(canvas) {
@@ -419,6 +502,129 @@ function confetti(canvas) {
   })(t0);
 }
 
+// ---------- Sohbet (sahneli diyalog) ----------
+let T = null;
+
+function startTalk(unitId) {
+  const lesson = LESSONS[unitId];
+  T = { lesson, engine: new DialogEngine(lesson), chat: [], xp: 0 };
+  onHeard = handleTalk;
+  renderTalk();
+  botSpeaks();
+}
+
+function renderTalk(talking = false) {
+  const { lesson, chat } = T;
+  const ch = Object.values(lesson.characters)[0];
+  $app.innerHTML = `${topbar({ back: true, title: `${esc(lesson.titleTr)} · Sohbet` })}
+  <div class="stage">${sceneSvg(lesson.scene)}<div class="actor ${talking ? 'talking' : ''}" id="actor">${ch.avatar}</div>
+    <div class="actor-name">${esc(ch.name)}</div>
+    <button class="slow-btn ${settings.slow ? 'on' : ''}" data-act="slow">🐢 Yavaş</button></div>
+  <main class="talk">
+    <div class="chat" id="chat">${chat.map((m) => `<div class="msg ${m.kind}">
+      ${m.kind === 'tip' ? '<span class="av">💡</span>' : ''}
+      <div class="bubble">${esc(m.text)}${m.sub ? `<small>${esc(m.sub)}</small>` : ''}
+      ${m.kind === 'bot' ? `<button class="mini" data-act="say-bot" data-text="${esc(m.text)}">🔊</button>` : ''}</div></div>`).join('')}</div>
+    ${micHtml()}
+  </main>`;
+  const c = document.getElementById('chat');
+  c.scrollTop = c.scrollHeight;
+}
+
+async function botSpeaks() {
+  const e = T.engine;
+  const ch = T.lesson.characters[e.node.speaker];
+  T.chat.push({ kind: 'bot', text: e.botLine, sub: e.fill(e.node.tr) });
+  renderTalk(true);
+  await TTS.say(e.botLine, ch.voice);
+  document.getElementById('actor')?.classList.remove('talking');
+  if (e.finished) finishTalk();
+}
+
+async function handleTalk(text) {
+  const e = T.engine;
+  T.chat.push({ kind: 'me', text: text || '…' });
+  const out = e.hear(text);
+  if (out.advanced) {
+    out.score.mistakes.forEach((w) => { const id = wordIdFor(w); if (id) P.review(id, false); });
+    if (!out.gaveUp) { T.xp += 10; P.countSpoken(); sfx.correct(); }
+    if (out.gaveUp) T.chat.push({ kind: 'tip', text: `Şöyle diyebilirsin: ${out.closest.hint}`, sub: out.closest.hintTr });
+    await botSpeaks();
+  } else {
+    sfx.wrong();
+    T.chat.push({ kind: 'tip', text: `İpucu: ${out.closest.hint}`, sub: out.closest.hintTr });
+    renderTalk();
+  }
+}
+// Sohbette yanlış söylenen kelime, ünitedeki kelime listesinde varsa tekrar listesine düşer.
+const wordIdFor = (w) => { const x = ALL_WORDS.find((v) => v.en.toLowerCase() === w); return x ? wordId(x) : null; };
+
+function finishTalk() {
+  const e = T.engine;
+  const avg = e.averageScore;
+  const unitId = T.lesson.id;
+  P.completeNode(unitId, 'talk', avg);
+  const xp = T.xp + 20;
+  P.addXP(xp);
+  const badges = P.checkBadges(unitIds());
+  const stars = starsFor(avg);
+  const r = T.lesson.reward;
+  onHeard = null;
+  setTimeout(() => showDone({
+    sticker: r.sticker, title: `${esc(r.titleTr)} ${'⭐'.repeat(stars)}`,
+    stats: [['⚡', `+${xp} XP`], ['🎤', `Puan ${avg}`], ['🏁', P.unitDone(unitId) ? 'Ünite bitti' : 'Sohbet bitti']],
+    mistakes: e.topMistakes(), badges,
+  }), 500);
+}
+
+// ---------- Gelişim ----------
+screens.stats = () => {
+  onHeard = null;
+  const st = P.state();
+  const days = P.lastDaysXP(7);
+  const maxXp = Math.max(st.goal, ...days.map((d) => d.xp));
+  const dn = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
+  const bars = days.map((d, i) => {
+    const h = Math.round((d.xp / maxXp) * 90);
+    const wd = dn[new Date(d.day + 'T12:00:00').getDay()];
+    return `<g><rect x="${i * 44 + 8}" y="${100 - h}" width="28" height="${h}" rx="5" class="${d.xp >= st.goal ? 'bar-ok' : 'bar'}"/>
+      <text x="${i * 44 + 22}" y="116" text-anchor="middle" class="bar-t">${wd}</text>
+      ${d.xp ? `<text x="${i * 44 + 22}" y="${96 - h}" text-anchor="middle" class="bar-v">${d.xp}</text>` : ''}</g>`;
+  }).join('');
+  const done = UNITS.filter((u) => P.unitDone(u.id)).length;
+  const acc = st.stats.answered ? Math.round((st.stats.correct / st.stats.answered) * 100) : 0;
+  const weak = P.weakIds(6).map((w) => WORDS_BY_ID[w.id]?.en ?? PHRASES_BY_ID[w.id]?.en ?? w.id.slice(2)).filter(Boolean);
+  $app.innerHTML = `${topbar()}
+  <main class="scroll">
+    <div class="level-card">${ring(P.levelProgress(), 72, `<b>${P.level()}</b><small>seviye</small>`)}
+      <div class="grow"><b>${st.xp} XP</b><div class="note">${st.placement ? `Sınav sonucu: ${st.placement.level}` : 'Seviye sınavına henüz girmedin'}</div></div></div>
+    <div class="kpis">
+      <div class="kpi"><span>🔥</span><b>${P.streak()}</b><small>gün seri</small></div>
+      <div class="kpi"><span>🧠</span><b>${P.learnedWords()}</b><small>kelime</small></div>
+      <div class="kpi"><span>🏁</span><b>${done}/${UNITS.length}</b><small>ünite</small></div>
+      <div class="kpi"><span>🎯</span><b>%${acc}</b><small>doğruluk</small></div>
+    </div>
+    <div class="section">Son 7 gün</div>
+    <div class="card col"><svg viewBox="0 0 308 122" class="chart">${bars}</svg>
+      <div class="note">Yeşil çubuk: günlük ${st.goal} XP hedefi tamam</div></div>
+    <div class="section">Rozetler</div>
+    <div class="badges">${P.BADGES.map((b) => `<div class="badge ${st.badges[b.id] ? 'got' : ''}" title="${esc(b.desc)}"><span>${b.icon}</span><small>${esc(b.name)}</small></div>`).join('')}</div>
+    ${weak.length ? `<div class="section">En çok zorlandıkların</div><div class="card col">${weak.map((w) => `<button class="row-btn" data-act="say" data-text="${esc(w)}">🔊 ${esc(w)}</button>`).join('')}
+      <button class="pill" data-act="review">Bunları çalış</button></div>` : ''}
+    <div class="section">Ayarlar</div>
+    <div class="card col">
+      <div class="set-row">Çocuk modu <button class="switch ${settings.kid ? 'on' : ''}" data-act="kid"></button></div>
+      <div class="set-row">Yavaş konuşma <button class="switch ${settings.slow ? 'on' : ''}" data-act="slow"></button></div>
+      <div class="set-row">Ses efektleri <button class="switch ${settings.sfx ? 'on' : ''}" data-act="sfx"></button></div>
+      <div class="set-row">Günlük hedef <select id="goal">${[30, 50, 80, 120].map((g) => `<option ${g === st.goal ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
+    </div>
+    <button class="card" data-act="test"><span class="emoji">⏱️</span><span class="grow"><b>Motor testi</b><div class="note">Konuşma tanıma hızı ve doğruluğu</div></span></button>
+    <button class="card" data-act="placement"><span class="emoji">🎯</span><span class="grow"><b>Seviye sınavı</b><div class="note">${st.placement ? 'Yeniden gir' : '3 dakika'}</div></span></button>
+    <button class="secondary danger" data-act="reset">İlerlemeyi sıfırla</button>
+  </main>${tabbar('stats')}`;
+  document.getElementById('goal').onchange = (e) => { P.setGoal(Number(e.target.value)); };
+};
+
 // ---------- Motor testi ----------
 const TEST_SENTENCES = [
   'Hello, my name is Alper.',
@@ -428,36 +634,32 @@ const TEST_SENTENCES = [
   'Thirty three thousand three hundred and thirty three.',
   'She sells seashells by the seashore.',
 ];
-const T = { i: 0, level: 'a1', last: null, lat: [] };
+const MT = { i: 0, level: 'a1', last: null, lat: [] };
 
 screens.test = () => {
-  const target = TEST_SENTENCES[T.i];
+  const target = TEST_SENTENCES[MT.i];
   onHeard = (text, ms) => {
-    T.lat.push(ms);
-    T.last = { ...score(target, text, T.level), heard: text, ms };
+    MT.lat.push(ms);
+    MT.last = { ...score(target, text, MT.level), heard: text, ms };
     screens.test();
   };
-  const avg = T.lat.length ? Math.round(T.lat.reduce((a, b) => a + b, 0) / T.lat.length) : null;
-  $app.innerHTML = `${header('Motor testi', { back: true, slow: true })}
-  <main>
+  const avg = MT.lat.length ? Math.round(MT.lat.reduce((a, b) => a + b, 0) / MT.lat.length) : null;
+  $app.innerHTML = `${topbar({ back: true, title: 'Motor testi' })}
+  <main class="ex">
     <div id="banner">${bannerHtml()}</div>
     <div class="row">Seviye
-      <select id="level">${Object.keys(LEVELS).map((l) => `<option value="${l}" ${l === T.level ? 'selected' : ''}>${l.toUpperCase()}</option>`).join('')}</select>
-      <span class="note">Cümle ${T.i + 1}/${TEST_SENTENCES.length}</span></div>
-    <div class="phrase">${esc(target)}</div>
-    <button class="listen" data-act="say" data-text="${esc(target)}">🔊 Dinle</button>
-    ${T.last ? `<div class="result">${wordsHtml(T.last)}<div class="heard">Duyulan: “${esc(T.last.heard)}”</div>
-      <div class="score">Puan: ${T.last.score} · Süre: ${T.last.ms} ms</div>
-      <div class="note">Ortalama süre: ${avg} ms (${T.lat.length} deneme)</div></div>` : ''}
-    <div class="note">Her cümleyi 3 kez söyle; birkaç kelimeyi bilerek yanlış söyle. Süre, konuşmayı bitirdiğin andan metnin çıkmasına kadar geçen zamandır.</div>
+      <select id="level">${Object.keys(LEVELS).map((l) => `<option value="${l}" ${l === MT.level ? 'selected' : ''}>${l.toUpperCase()}</option>`).join('')}</select>
+      <span class="note">Cümle ${MT.i + 1}/${TEST_SENTENCES.length}</span></div>
+    <div class="q">${esc(target)} <button class="sound" data-act="say" data-text="${esc(target)}">🔊</button></div>
+    ${MT.last ? `<div class="result">${wordsHtml(MT.last)}<div class="heard">Duyulan: “${esc(MT.last.heard)}”</div>
+      <div class="score">Puan: ${MT.last.score} · Süre: ${MT.last.ms} ms</div>
+      <div class="note">Ortalama süre: ${avg} ms (${MT.lat.length} deneme)</div></div>` : ''}
     <div class="spacer"></div>
     <div class="row" style="justify-content:space-between">
-      <button class="secondary" data-act="tprev">‹ Önceki</button>
-      ${micHtml()}
-      <button class="secondary" data-act="tnext">Sonraki ›</button>
+      <button class="secondary" data-act="tprev">‹ Önceki</button>${micHtml()}<button class="secondary" data-act="tnext">Sonraki ›</button>
     </div>
   </main>`;
-  document.getElementById('level').onchange = (e) => { T.level = e.target.value; T.last = null; screens.test(); };
+  document.getElementById('level').onchange = (e) => { MT.level = e.target.value; MT.last = null; screens.test(); };
 };
 
 // ================= Olaylar =================
@@ -466,27 +668,46 @@ $app.addEventListener('click', async (ev) => {
   if (!el) return;
   const act = el.dataset.act;
   if (act === 'mic') return toggleMic();
-  if (recording) return; // kayıt sırasında gezinme yok
+  if (recording) return;
   switch (act) {
     case 'home': speechSynthesis.cancel(); go('home'); break;
-    case 'lesson': go('lesson', el.dataset.id); break;
+    case 'review': go('review'); break;
+    case 'stats': go('stats'); break;
     case 'test': go('test'); break;
-    case 'say': TTS.say(el.dataset.text); break;
-    case 'next': nextPhrase(); break;
+    case 'placement': go('placement'); break;
+    case 'node':
+      if (el.getAttribute('aria-disabled')) { toast('🔒 Önce önceki adımı bitir'); sfx.wrong(); break; }
+      go('node', el.dataset.u, el.dataset.n); break;
+    case 'say': case 'say-bot': TTS.say(el.dataset.text); break;
+    case 'opt': handleOption(Number(el.dataset.i)); break;
+    case 'tile': handleTile(Number(el.dataset.i)); break;
+    case 'untile': handleUntile(Number(el.dataset.k)); break;
+    case 'check-order': checkOrder(); break;
+    case 'next-ex': nextExercise(); break;
+    case 'skip-speak': answer(false, esc(R.items[R.i].text)); break;
     case 'kid':
       settings.kid = !settings.kid; store.set('konus_kid', settings.kid);
-      document.body.classList.toggle('kid', settings.kid); screens.home(); break;
+      document.body.classList.toggle('kid', settings.kid);
+      el.classList.toggle('on', settings.kid);
+      if (location.hash.startsWith('#stats')) screens.stats(); else screens.home();
+      break;
     case 'slow':
-      settings.slow = !settings.slow; store.set('konus_slow', settings.slow);
+      settings.slow = !settings.slow; TTS.slow = settings.slow; store.set('konus_slow', settings.slow);
       el.classList.toggle('on', settings.slow); break;
-    case 'tprev': T.i = (T.i + TEST_SENTENCES.length - 1) % TEST_SENTENCES.length; T.last = null; screens.test(); break;
-    case 'tnext': T.i = (T.i + 1) % TEST_SENTENCES.length; T.last = null; screens.test(); break;
+    case 'sfx':
+      settings.sfx = !settings.sfx; setSfx(settings.sfx); store.set('konus_sfx', settings.sfx);
+      el.classList.toggle('on', settings.sfx); break;
+    case 'reset':
+      if (confirm('Tüm ilerleme, XP ve rozetler silinsin mi?')) { P.resetAll(); go('home'); }
+      break;
+    case 'tprev': MT.i = (MT.i + TEST_SENTENCES.length - 1) % TEST_SENTENCES.length; MT.last = null; screens.test(); break;
+    case 'tnext': MT.i = (MT.i + 1) % TEST_SENTENCES.length; MT.last = null; screens.test(); break;
   }
 });
 
-function go(name, arg) {
-  history.replaceState(null, '', name === 'home' ? '#' : `#${name}${arg ? '/' + arg : ''}`);
-  screens[name](arg);
+function go(name, ...args) {
+  history.replaceState(null, '', name === 'home' ? '#' : `#${name}`);
+  screens[name](...args);
   window.scrollTo(0, 0);
 }
 
@@ -494,4 +715,12 @@ function go(name, arg) {
 TTS.init();
 STT.init();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-screens.home();
+loadAll().then(() => {
+  // v1'deki eski ilerleme (yıldızlar) yeni haritaya taşınır.
+  const old = store.get('konus_progress', null);
+  if (old && !store.get('konus_migrated', false)) {
+    for (const [id, sc] of Object.entries(old)) P.NODES.forEach((n) => P.completeNode(id, n, sc));
+    store.set('konus_migrated', true);
+  }
+  screens.home();
+});

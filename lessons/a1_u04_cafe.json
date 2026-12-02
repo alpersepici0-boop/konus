@@ -201,5 +201,58 @@
     "sticker": "☕",
     "title": "First order",
     "titleTr": "İlk sipariş"
-  }
+  },
+  "scene": "cafe",
+  "vocab": [
+    {
+      "en": "coffee",
+      "emoji": "☕",
+      "tr": "kahve"
+    },
+    {
+      "en": "cake",
+      "emoji": "🍰",
+      "tr": "pasta"
+    },
+    {
+      "en": "sandwich",
+      "emoji": "🥪",
+      "tr": "sandviç"
+    },
+    {
+      "en": "water",
+      "emoji": "💧",
+      "tr": "su"
+    },
+    {
+      "en": "juice",
+      "emoji": "🧃",
+      "tr": "meyve suyu"
+    },
+    {
+      "en": "milk",
+      "emoji": "🥛",
+      "tr": "süt"
+    },
+    {
+      "en": "ice cream",
+      "emoji": "🍨",
+      "tr": "dondurma"
+    },
+    {
+      "en": "menu",
+      "emoji": "📋",
+      "tr": "menü"
+    },
+    {
+      "en": "money",
+      "emoji": "💵",
+      "tr": "para"
+    },
+    {
+      "en": "card",
+      "emoji": "💳",
+      "tr": "kart"
+    }
+  ]
 }

@@ -175,5 +175,58 @@
     "sticker": "🧭",
     "title": "Explorer",
     "titleTr": "Kaşif"
-  }
+  },
+  "scene": "street",
+  "vocab": [
+    {
+      "en": "bank",
+      "emoji": "🏦",
+      "tr": "banka"
+    },
+    {
+      "en": "museum",
+      "emoji": "🏛️",
+      "tr": "müze"
+    },
+    {
+      "en": "hospital",
+      "emoji": "🏥",
+      "tr": "hastane"
+    },
+    {
+      "en": "park",
+      "emoji": "🌳",
+      "tr": "park"
+    },
+    {
+      "en": "station",
+      "emoji": "🚉",
+      "tr": "istasyon"
+    },
+    {
+      "en": "left",
+      "emoji": "⬅️",
+      "tr": "sol"
+    },
+    {
+      "en": "right",
+      "emoji": "➡️",
+      "tr": "sağ"
+    },
+    {
+      "en": "straight",
+      "emoji": "⬆️",
+      "tr": "düz"
+    },
+    {
+      "en": "map",
+      "emoji": "🗺️",
+      "tr": "harita"
+    },
+    {
+      "en": "street",
+      "emoji": "🛣️",
+      "tr": "cadde"
+    }
+  ]
 }

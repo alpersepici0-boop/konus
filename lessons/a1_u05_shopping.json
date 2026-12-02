@@ -267,5 +267,58 @@
     "sticker": "🛍️",
     "title": "Smart shopper",
     "titleTr": "Akıllı alışverişçi"
-  }
+  },
+  "scene": "shop",
+  "vocab": [
+    {
+      "en": "shirt",
+      "emoji": "👕",
+      "tr": "tişört"
+    },
+    {
+      "en": "jacket",
+      "emoji": "🧥",
+      "tr": "ceket"
+    },
+    {
+      "en": "dress",
+      "emoji": "👗",
+      "tr": "elbise"
+    },
+    {
+      "en": "shoes",
+      "emoji": "👟",
+      "tr": "ayakkabı"
+    },
+    {
+      "en": "hat",
+      "emoji": "🧢",
+      "tr": "şapka"
+    },
+    {
+      "en": "bag",
+      "emoji": "👜",
+      "tr": "çanta"
+    },
+    {
+      "en": "red",
+      "emoji": "🟥",
+      "tr": "kırmızı"
+    },
+    {
+      "en": "blue",
+      "emoji": "🟦",
+      "tr": "mavi"
+    },
+    {
+      "en": "big",
+      "emoji": "🐘",
+      "tr": "büyük"
+    },
+    {
+      "en": "small",
+      "emoji": "🐭",
+      "tr": "küçük"
+    }
+  ]
 }

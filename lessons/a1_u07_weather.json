@@ -234,5 +234,58 @@
     "sticker": "☀️",
     "title": "Weather reporter",
     "titleTr": "Hava sunucusu"
-  }
+  },
+  "scene": "snow",
+  "vocab": [
+    {
+      "en": "sun",
+      "emoji": "☀️",
+      "tr": "güneş"
+    },
+    {
+      "en": "rain",
+      "emoji": "🌧️",
+      "tr": "yağmur"
+    },
+    {
+      "en": "snow",
+      "emoji": "❄️",
+      "tr": "kar"
+    },
+    {
+      "en": "cloud",
+      "emoji": "☁️",
+      "tr": "bulut"
+    },
+    {
+      "en": "wind",
+      "emoji": "💨",
+      "tr": "rüzgâr"
+    },
+    {
+      "en": "hot",
+      "emoji": "🥵",
+      "tr": "sıcak"
+    },
+    {
+      "en": "cold",
+      "emoji": "🥶",
+      "tr": "soğuk"
+    },
+    {
+      "en": "umbrella",
+      "emoji": "☂️",
+      "tr": "şemsiye"
+    },
+    {
+      "en": "summer",
+      "emoji": "🏖️",
+      "tr": "yaz"
+    },
+    {
+      "en": "winter",
+      "emoji": "⛄",
+      "tr": "kış"
+    }
+  ]
 }

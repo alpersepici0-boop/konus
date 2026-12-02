@@ -179,5 +179,58 @@
     "sticker": "🏆",
     "title": "A1 champion",
     "titleTr": "A1 şampiyonu"
-  }
+  },
+  "scene": "city",
+  "vocab": [
+    {
+      "en": "cinema",
+      "emoji": "🍿",
+      "tr": "sinema"
+    },
+    {
+      "en": "picnic",
+      "emoji": "🧺",
+      "tr": "piknik"
+    },
+    {
+      "en": "party",
+      "emoji": "🎉",
+      "tr": "parti"
+    },
+    {
+      "en": "weekend",
+      "emoji": "📅",
+      "tr": "hafta sonu"
+    },
+    {
+      "en": "yesterday",
+      "emoji": "⏪",
+      "tr": "dün"
+    },
+    {
+      "en": "fun",
+      "emoji": "🥳",
+      "tr": "eğlenceli"
+    },
+    {
+      "en": "boring",
+      "emoji": "🥱",
+      "tr": "sıkıcı"
+    },
+    {
+      "en": "went",
+      "emoji": "🚶",
+      "tr": "gitti"
+    },
+    {
+      "en": "watched",
+      "emoji": "📺",
+      "tr": "izledi"
+    },
+    {
+      "en": "visited",
+      "emoji": "🏡",
+      "tr": "ziyaret etti"
+    }
+  ]
 }

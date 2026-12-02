@@ -217,5 +217,58 @@
     "sticker": "⏰",
     "title": "Early bird",
     "titleTr": "Erkenci kuş"
-  }
+  },
+  "scene": "bedroom",
+  "vocab": [
+    {
+      "en": "clock",
+      "emoji": "⏰",
+      "tr": "çalar saat"
+    },
+    {
+      "en": "breakfast",
+      "emoji": "🍳",
+      "tr": "kahvaltı"
+    },
+    {
+      "en": "bus",
+      "emoji": "🚌",
+      "tr": "otobüs"
+    },
+    {
+      "en": "school",
+      "emoji": "🏫",
+      "tr": "okul"
+    },
+    {
+      "en": "work",
+      "emoji": "💼",
+      "tr": "iş"
+    },
+    {
+      "en": "bed",
+      "emoji": "🛏️",
+      "tr": "yatak"
+    },
+    {
+      "en": "shower",
+      "emoji": "🚿",
+      "tr": "duş"
+    },
+    {
+      "en": "tea",
+      "emoji": "🍵",
+      "tr": "çay"
+    },
+    {
+      "en": "evening",
+      "emoji": "🌆",
+      "tr": "akşam"
+    },
+    {
+      "en": "sleep",
+      "emoji": "😴",
+      "tr": "uyumak"
+    }
+  ]
 }

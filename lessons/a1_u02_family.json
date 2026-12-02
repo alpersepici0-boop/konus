@@ -206,5 +206,58 @@
     "sticker": "🐻",
     "title": "Family photo",
     "titleTr": "Aile fotoğrafı"
-  }
+  },
+  "scene": "livingroom",
+  "vocab": [
+    {
+      "en": "mother",
+      "emoji": "👩",
+      "tr": "anne"
+    },
+    {
+      "en": "father",
+      "emoji": "👨",
+      "tr": "baba"
+    },
+    {
+      "en": "brother",
+      "emoji": "👦",
+      "tr": "erkek kardeş"
+    },
+    {
+      "en": "sister",
+      "emoji": "👧",
+      "tr": "kız kardeş"
+    },
+    {
+      "en": "baby",
+      "emoji": "👶",
+      "tr": "bebek"
+    },
+    {
+      "en": "grandmother",
+      "emoji": "👵",
+      "tr": "büyükanne"
+    },
+    {
+      "en": "grandfather",
+      "emoji": "👴",
+      "tr": "büyükbaba"
+    },
+    {
+      "en": "cat",
+      "emoji": "🐱",
+      "tr": "kedi"
+    },
+    {
+      "en": "dog",
+      "emoji": "🐶",
+      "tr": "köpek"
+    },
+    {
+      "en": "family",
+      "emoji": "👪",
+      "tr": "aile"
+    }
+  ]
 }
